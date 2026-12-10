@@ -1,0 +1,386 @@
+========================================
+HPL - Monitoramento de desempenho
+========================================
+Data inicial: 2026-12-10T02:01:07Z
+JobID: 1150
+Nos: n002
+Quantidade de nos: 1
+Processos MPI: 16
+Processos por no: 16
+Nome do job: hpl-baseline-1n-r1
+Interface BTL TCP include: ib0
+Interface BTL TCP exclude: default
+Interface OOB TCP include: auto
+Threads OpenMP: 1
+Threads OpenBLAS: 1
+Configuracao: /home/jfrosario/hpc-performance-monitoring/benchmarks/hpl/configs/reference/hpl-1-no.dat
+Executavel HPL: /home/jfrosario/spack/opt/spack/linux-x86_64_v3/hpl-2.3-ed2d6qlxz3cogegtx537s5ippjagd435/bin/xhpl
+mpirun (Open MPI) 4.1.8
+
+Report bugs to http://www.open-mpi.org/community/help/
+Checksum do ambiente Spack:
+72fbf075276f7a01a12f12a4cd30b9d975b02d17fea2ee3a08ffdef16dfe19d3  /home/jfrosario/hpc-performance-monitoring/benchmarks/spack-env/spack.lock
+Checksum da configuracao HPL:
+863542e3c4fb5e6fe246ca7a431b9eadce91edb76c15e0bd93e0d89e2f7d1369  HPL.dat
+Configuracao utilizada:
+HPLinpack benchmark input file
+Innovative Computing Laboratory, University of Tennessee
+HPL.out      output file name (if any)
+6            device out (6=stdout,7=stderr,file)
+1            # of problems sizes (N)
+32768        Ns
+1            # of NBs
+128          NBs
+1            PMAP process mapping (0=Row-,1=Column-major)
+1            # of process grids (P x Q)
+4            Ps
+4            Qs
+16.0         threshold
+1            # of panel fact
+1            PFACTs (0=left, 1=Crout, 2=Right)
+1            # of recursive stopping criterium
+4            NBMINs (>= 1)
+1            # of panels in recursion
+2            NDIVs
+1            # of recursive panel fact.
+2            RFACTs (0=left, 1=Crout, 2=Right)
+1            # of broadcast
+1            BCASTs (0=1rg,1=1rM,2=2rg,3=2rM,4=Lng,5=LnM)
+1            # of lookahead depth
+0            DEPTHs (>=0)
+2            SWAP (0=bin-exch,1=long,2=mix)
+128          swapping threshold
+0            L1 in (0=transposed,1=no-transposed) form
+0            U  in (0=transposed,1=no-transposed) form
+1            Equilibration (0=no,1=yes)
+8            memory alignment in double (> 0)
+
+======================   ALLOCATED NODES   ======================
+	n002: flags=0x11 slots=16 max_slots=0 slots_inuse=0 state=UP
+=================================================================
+================================================================================
+HPLinpack 2.3  --  High-Performance Linpack benchmark  --   December 2, 2018
+Written by A. Petitet and R. Clint Whaley,  Innovative Computing Laboratory, UTK
+Modified by Piotr Luszczek, Innovative Computing Laboratory, UTK
+Modified by Julien Langou, University of Colorado Denver
+================================================================================
+
+An explanation of the input/output parameters follows:
+T/V    : Wall time / encoded variant.
+N      : The order of the coefficient matrix A.
+NB     : The partitioning blocking factor.
+P      : The number of process rows.
+Q      : The number of process columns.
+Time   : Time in seconds to solve the linear system.
+Gflops : Rate of execution for solving the linear system.
+
+The following parameter values will be used:
+
+N      :   32768 
+NB     :     128 
+PMAP   : Column-major process mapping
+P      :       4 
+Q      :       4 
+PFACT  :   Crout 
+NBMIN  :       4 
+NDIV   :       2 
+RFACT  :   Right 
+BCAST  :  1ringM 
+DEPTH  :       0 
+SWAP   : Mix (threshold = 128)
+L1     : transposed form
+U      : transposed form
+EQUIL  : yes
+ALIGN  : 8 double precision words
+
+--------------------------------------------------------------------------------
+
+- The matrix A is randomly generated for each test.
+- The following scaled residual check will be computed:
+      ||Ax-b||_oo / ( eps * ( || x ||_oo * || A ||_oo + || b ||_oo ) * N )
+- The relative machine precision (eps) is taken to be               1.110223e-16
+- Computational tests pass if scaled residuals are less than                16.0
+
+Column=000000128 Fraction= 0.4% Gflops=4.992e+02
+Column=000000256 Fraction= 0.8% Gflops=5.039e+02
+Column=000000384 Fraction= 1.2% Gflops=5.038e+02
+Column=000000512 Fraction= 1.6% Gflops=4.989e+02
+Column=000000640 Fraction= 2.0% Gflops=4.940e+02
+Column=000000768 Fraction= 2.3% Gflops=4.914e+02
+Column=000000896 Fraction= 2.7% Gflops=4.903e+02
+Column=000001024 Fraction= 3.1% Gflops=4.896e+02
+Column=000001152 Fraction= 3.5% Gflops=4.875e+02
+Column=000001280 Fraction= 3.9% Gflops=4.862e+02
+Column=000001408 Fraction= 4.3% Gflops=4.860e+02
+Column=000001536 Fraction= 4.7% Gflops=4.858e+02
+Column=000001664 Fraction= 5.1% Gflops=4.848e+02
+Column=000001792 Fraction= 5.5% Gflops=4.840e+02
+Column=000001920 Fraction= 5.9% Gflops=4.839e+02
+Column=000002048 Fraction= 6.2% Gflops=4.836e+02
+Column=000002176 Fraction= 6.6% Gflops=4.828e+02
+Column=000002304 Fraction= 7.0% Gflops=4.823e+02
+Column=000002432 Fraction= 7.4% Gflops=4.822e+02
+Column=000002560 Fraction= 7.8% Gflops=4.821e+02
+Column=000002688 Fraction= 8.2% Gflops=4.814e+02
+Column=000002816 Fraction= 8.6% Gflops=4.810e+02
+Column=000002944 Fraction= 9.0% Gflops=4.807e+02
+Column=000003072 Fraction= 9.4% Gflops=4.807e+02
+Column=000003200 Fraction= 9.8% Gflops=4.802e+02
+Column=000003328 Fraction=10.2% Gflops=4.799e+02
+Column=000003456 Fraction=10.5% Gflops=4.798e+02
+Column=000003584 Fraction=10.9% Gflops=4.798e+02
+Column=000003712 Fraction=11.3% Gflops=4.795e+02
+Column=000003840 Fraction=11.7% Gflops=4.791e+02
+Column=000003968 Fraction=12.1% Gflops=4.791e+02
+Column=000004096 Fraction=12.5% Gflops=4.791e+02
+Column=000004224 Fraction=12.9% Gflops=4.788e+02
+Column=000004352 Fraction=13.3% Gflops=4.786e+02
+Column=000004480 Fraction=13.7% Gflops=4.786e+02
+Column=000004608 Fraction=14.1% Gflops=4.786e+02
+Column=000004736 Fraction=14.5% Gflops=4.783e+02
+Column=000004864 Fraction=14.8% Gflops=4.781e+02
+Column=000004992 Fraction=15.2% Gflops=4.781e+02
+Column=000005120 Fraction=15.6% Gflops=4.781e+02
+Column=000005248 Fraction=16.0% Gflops=4.778e+02
+Column=000005376 Fraction=16.4% Gflops=4.775e+02
+Column=000005504 Fraction=16.8% Gflops=4.775e+02
+Column=000005632 Fraction=17.2% Gflops=4.774e+02
+Column=000005760 Fraction=17.6% Gflops=4.772e+02
+Column=000005888 Fraction=18.0% Gflops=4.770e+02
+Column=000006016 Fraction=18.4% Gflops=4.769e+02
+Column=000006144 Fraction=18.8% Gflops=4.769e+02
+Column=000006272 Fraction=19.1% Gflops=4.767e+02
+Column=000006400 Fraction=19.5% Gflops=4.765e+02
+Column=000006528 Fraction=19.9% Gflops=4.765e+02
+Column=000006656 Fraction=20.3% Gflops=4.764e+02
+Column=000006784 Fraction=20.7% Gflops=4.762e+02
+Column=000006912 Fraction=21.1% Gflops=4.760e+02
+Column=000007040 Fraction=21.5% Gflops=4.759e+02
+Column=000007168 Fraction=21.9% Gflops=4.759e+02
+Column=000007296 Fraction=22.3% Gflops=4.757e+02
+Column=000007424 Fraction=22.7% Gflops=4.755e+02
+Column=000007552 Fraction=23.0% Gflops=4.752e+02
+Column=000007680 Fraction=23.4% Gflops=4.751e+02
+Column=000007808 Fraction=23.8% Gflops=4.749e+02
+Column=000007936 Fraction=24.2% Gflops=4.748e+02
+Column=000008064 Fraction=24.6% Gflops=4.748e+02
+Column=000008192 Fraction=25.0% Gflops=4.740e+02
+Column=000008320 Fraction=25.4% Gflops=4.740e+02
+Column=000008448 Fraction=25.8% Gflops=4.739e+02
+Column=000008576 Fraction=26.2% Gflops=4.739e+02
+Column=000008704 Fraction=26.6% Gflops=4.739e+02
+Column=000008832 Fraction=27.0% Gflops=4.737e+02
+Column=000008960 Fraction=27.3% Gflops=4.736e+02
+Column=000009088 Fraction=27.7% Gflops=4.736e+02
+Column=000009216 Fraction=28.1% Gflops=4.736e+02
+Column=000009344 Fraction=28.5% Gflops=4.735e+02
+Column=000009472 Fraction=28.9% Gflops=4.733e+02
+Column=000009600 Fraction=29.3% Gflops=4.733e+02
+Column=000009728 Fraction=29.7% Gflops=4.733e+02
+Column=000009856 Fraction=30.1% Gflops=4.732e+02
+Column=000009984 Fraction=30.5% Gflops=4.731e+02
+Column=000010112 Fraction=30.9% Gflops=4.731e+02
+Column=000010240 Fraction=31.2% Gflops=4.730e+02
+Column=000010368 Fraction=31.6% Gflops=4.729e+02
+Column=000010496 Fraction=32.0% Gflops=4.727e+02
+Column=000010624 Fraction=32.4% Gflops=4.727e+02
+Column=000010752 Fraction=32.8% Gflops=4.727e+02
+Column=000010880 Fraction=33.2% Gflops=4.725e+02
+Column=000011008 Fraction=33.6% Gflops=4.724e+02
+Column=000011136 Fraction=34.0% Gflops=4.723e+02
+Column=000011264 Fraction=34.4% Gflops=4.723e+02
+Column=000011392 Fraction=34.8% Gflops=4.721e+02
+Column=000011520 Fraction=35.2% Gflops=4.720e+02
+Column=000011648 Fraction=35.5% Gflops=4.719e+02
+Column=000011776 Fraction=35.9% Gflops=4.719e+02
+Column=000011904 Fraction=36.3% Gflops=4.717e+02
+Column=000012032 Fraction=36.7% Gflops=4.716e+02
+Column=000012160 Fraction=37.1% Gflops=4.716e+02
+Column=000012288 Fraction=37.5% Gflops=4.715e+02
+Column=000012416 Fraction=37.9% Gflops=4.714e+02
+Column=000012544 Fraction=38.3% Gflops=4.713e+02
+Column=000012672 Fraction=38.7% Gflops=4.712e+02
+Column=000012800 Fraction=39.1% Gflops=4.711e+02
+Column=000012928 Fraction=39.5% Gflops=4.710e+02
+Column=000013056 Fraction=39.8% Gflops=4.709e+02
+Column=000013184 Fraction=40.2% Gflops=4.709e+02
+Column=000013312 Fraction=40.6% Gflops=4.708e+02
+Column=000013440 Fraction=41.0% Gflops=4.707e+02
+Column=000013568 Fraction=41.4% Gflops=4.706e+02
+Column=000013696 Fraction=41.8% Gflops=4.705e+02
+Column=000013824 Fraction=42.2% Gflops=4.705e+02
+Column=000013952 Fraction=42.6% Gflops=4.703e+02
+Column=000014080 Fraction=43.0% Gflops=4.702e+02
+Column=000014208 Fraction=43.4% Gflops=4.701e+02
+Column=000014336 Fraction=43.8% Gflops=4.701e+02
+Column=000014464 Fraction=44.1% Gflops=4.699e+02
+Column=000014592 Fraction=44.5% Gflops=4.696e+02
+Column=000014720 Fraction=44.9% Gflops=4.697e+02
+Column=000014848 Fraction=45.3% Gflops=4.696e+02
+Column=000014976 Fraction=45.7% Gflops=4.695e+02
+Column=000015104 Fraction=46.1% Gflops=4.694e+02
+Column=000015232 Fraction=46.5% Gflops=4.693e+02
+Column=000015360 Fraction=46.9% Gflops=4.693e+02
+Column=000015488 Fraction=47.3% Gflops=4.692e+02
+Column=000015616 Fraction=47.7% Gflops=4.690e+02
+Column=000015744 Fraction=48.0% Gflops=4.690e+02
+Column=000015872 Fraction=48.4% Gflops=4.689e+02
+Column=000016000 Fraction=48.8% Gflops=4.688e+02
+Column=000016128 Fraction=49.2% Gflops=4.687e+02
+Column=000016256 Fraction=49.6% Gflops=4.686e+02
+Column=000016384 Fraction=50.0% Gflops=4.685e+02
+Column=000016512 Fraction=50.4% Gflops=4.684e+02
+Column=000016640 Fraction=50.8% Gflops=4.683e+02
+Column=000016768 Fraction=51.2% Gflops=4.683e+02
+Column=000016896 Fraction=51.6% Gflops=4.682e+02
+Column=000017024 Fraction=52.0% Gflops=4.681e+02
+Column=000017152 Fraction=52.3% Gflops=4.680e+02
+Column=000017280 Fraction=52.7% Gflops=4.680e+02
+Column=000017408 Fraction=53.1% Gflops=4.679e+02
+Column=000017536 Fraction=53.5% Gflops=4.678e+02
+Column=000017664 Fraction=53.9% Gflops=4.677e+02
+Column=000017792 Fraction=54.3% Gflops=4.677e+02
+Column=000017920 Fraction=54.7% Gflops=4.676e+02
+Column=000018048 Fraction=55.1% Gflops=4.675e+02
+Column=000018176 Fraction=55.5% Gflops=4.674e+02
+Column=000018304 Fraction=55.9% Gflops=4.674e+02
+Column=000018432 Fraction=56.2% Gflops=4.673e+02
+Column=000018560 Fraction=56.6% Gflops=4.672e+02
+Column=000018688 Fraction=57.0% Gflops=4.671e+02
+Column=000018816 Fraction=57.4% Gflops=4.671e+02
+Column=000018944 Fraction=57.8% Gflops=4.670e+02
+Column=000019072 Fraction=58.2% Gflops=4.669e+02
+Column=000019200 Fraction=58.6% Gflops=4.668e+02
+Column=000019328 Fraction=59.0% Gflops=4.667e+02
+Column=000019456 Fraction=59.4% Gflops=4.667e+02
+Column=000019584 Fraction=59.8% Gflops=4.666e+02
+Column=000019712 Fraction=60.2% Gflops=4.665e+02
+Column=000019840 Fraction=60.5% Gflops=4.665e+02
+Column=000019968 Fraction=60.9% Gflops=4.664e+02
+Column=000020096 Fraction=61.3% Gflops=4.663e+02
+Column=000020224 Fraction=61.7% Gflops=4.662e+02
+Column=000020352 Fraction=62.1% Gflops=4.662e+02
+Column=000020480 Fraction=62.5% Gflops=4.661e+02
+Column=000020608 Fraction=62.9% Gflops=4.660e+02
+Column=000020736 Fraction=63.3% Gflops=4.659e+02
+Column=000020864 Fraction=63.7% Gflops=4.659e+02
+Column=000020992 Fraction=64.1% Gflops=4.658e+02
+Column=000021120 Fraction=64.5% Gflops=4.657e+02
+Column=000021248 Fraction=64.8% Gflops=4.656e+02
+Column=000021376 Fraction=65.2% Gflops=4.655e+02
+Column=000021504 Fraction=65.6% Gflops=4.655e+02
+Column=000021632 Fraction=66.0% Gflops=4.654e+02
+Column=000021760 Fraction=66.4% Gflops=4.653e+02
+Column=000021888 Fraction=66.8% Gflops=4.652e+02
+Column=000022016 Fraction=67.2% Gflops=4.652e+02
+Column=000022144 Fraction=67.6% Gflops=4.651e+02
+Column=000022272 Fraction=68.0% Gflops=4.650e+02
+Column=000022400 Fraction=68.4% Gflops=4.650e+02
+Column=000022528 Fraction=68.8% Gflops=4.649e+02
+Column=000022656 Fraction=69.1% Gflops=4.648e+02
+Column=000022784 Fraction=69.5% Gflops=4.647e+02
+Column=000022912 Fraction=69.9% Gflops=4.647e+02
+Column=000023040 Fraction=70.3% Gflops=4.646e+02
+Column=000023168 Fraction=70.7% Gflops=4.645e+02
+Column=000023296 Fraction=71.1% Gflops=4.644e+02
+Column=000023424 Fraction=71.5% Gflops=4.643e+02
+Column=000023552 Fraction=71.9% Gflops=4.643e+02
+Column=000023680 Fraction=72.3% Gflops=4.642e+02
+Column=000023808 Fraction=72.7% Gflops=4.641e+02
+Column=000023936 Fraction=73.0% Gflops=4.641e+02
+Column=000024064 Fraction=73.4% Gflops=4.640e+02
+Column=000024192 Fraction=73.8% Gflops=4.639e+02
+Column=000024320 Fraction=74.2% Gflops=4.639e+02
+Column=000024448 Fraction=74.6% Gflops=4.638e+02
+Column=000024576 Fraction=75.0% Gflops=4.637e+02
+Column=000024704 Fraction=75.4% Gflops=4.636e+02
+Column=000024832 Fraction=75.8% Gflops=4.636e+02
+Column=000024960 Fraction=76.2% Gflops=4.635e+02
+Column=000025088 Fraction=76.6% Gflops=4.634e+02
+Column=000025216 Fraction=77.0% Gflops=4.634e+02
+Column=000025344 Fraction=77.3% Gflops=4.633e+02
+Column=000025472 Fraction=77.7% Gflops=4.632e+02
+Column=000025600 Fraction=78.1% Gflops=4.632e+02
+Column=000025728 Fraction=78.5% Gflops=4.631e+02
+Column=000025856 Fraction=78.9% Gflops=4.630e+02
+Column=000025984 Fraction=79.3% Gflops=4.630e+02
+Column=000026112 Fraction=79.7% Gflops=4.629e+02
+Column=000026240 Fraction=80.1% Gflops=4.628e+02
+Column=000026368 Fraction=80.5% Gflops=4.628e+02
+Column=000026496 Fraction=80.9% Gflops=4.627e+02
+Column=000026624 Fraction=81.2% Gflops=4.627e+02
+Column=000026752 Fraction=81.6% Gflops=4.626e+02
+Column=000026880 Fraction=82.0% Gflops=4.625e+02
+Column=000027008 Fraction=82.4% Gflops=4.625e+02
+Column=000027136 Fraction=82.8% Gflops=4.624e+02
+Column=000027264 Fraction=83.2% Gflops=4.624e+02
+Column=000027392 Fraction=83.6% Gflops=4.623e+02
+Column=000027520 Fraction=84.0% Gflops=4.623e+02
+Column=000027648 Fraction=84.4% Gflops=4.622e+02
+Column=000027776 Fraction=84.8% Gflops=4.621e+02
+Column=000027904 Fraction=85.2% Gflops=4.621e+02
+Column=000028032 Fraction=85.5% Gflops=4.620e+02
+Column=000028160 Fraction=85.9% Gflops=4.620e+02
+Column=000028288 Fraction=86.3% Gflops=4.619e+02
+Column=000028416 Fraction=86.7% Gflops=4.619e+02
+Column=000028544 Fraction=87.1% Gflops=4.618e+02
+Column=000028672 Fraction=87.5% Gflops=4.618e+02
+Column=000028800 Fraction=87.9% Gflops=4.617e+02
+Column=000028928 Fraction=88.3% Gflops=4.617e+02
+Column=000029056 Fraction=88.7% Gflops=4.616e+02
+Column=000029184 Fraction=89.1% Gflops=4.616e+02
+Column=000029312 Fraction=89.5% Gflops=4.616e+02
+Column=000029440 Fraction=89.8% Gflops=4.615e+02
+Column=000029568 Fraction=90.2% Gflops=4.615e+02
+Column=000029696 Fraction=90.6% Gflops=4.614e+02
+Column=000029824 Fraction=91.0% Gflops=4.614e+02
+Column=000029952 Fraction=91.4% Gflops=4.614e+02
+Column=000030080 Fraction=91.8% Gflops=4.613e+02
+Column=000030208 Fraction=92.2% Gflops=4.613e+02
+Column=000030336 Fraction=92.6% Gflops=4.613e+02
+Column=000030464 Fraction=93.0% Gflops=4.612e+02
+Column=000030592 Fraction=93.4% Gflops=4.612e+02
+Column=000030720 Fraction=93.8% Gflops=4.612e+02
+Column=000030848 Fraction=94.1% Gflops=4.611e+02
+Column=000030976 Fraction=94.5% Gflops=4.611e+02
+Column=000031104 Fraction=94.9% Gflops=4.611e+02
+Column=000031232 Fraction=95.3% Gflops=4.610e+02
+Column=000031360 Fraction=95.7% Gflops=4.610e+02
+Column=000031488 Fraction=96.1% Gflops=4.610e+02
+Column=000031616 Fraction=96.5% Gflops=4.610e+02
+Column=000031744 Fraction=96.9% Gflops=4.610e+02
+Column=000031872 Fraction=97.3% Gflops=4.610e+02
+Column=000032000 Fraction=97.7% Gflops=4.609e+02
+Column=000032128 Fraction=98.0% Gflops=4.609e+02
+Column=000032256 Fraction=98.4% Gflops=4.609e+02
+Column=000032384 Fraction=98.8% Gflops=4.609e+02
+Column=000032512 Fraction=99.2% Gflops=4.609e+02
+Column=000032640 Fraction=99.6% Gflops=4.609e+02
+================================================================================
+T/V                N    NB     P     Q               Time                 Gflops
+--------------------------------------------------------------------------------
+WC01R2C4       32768   128     4     4              50.96             4.6036e+02
+HPL_pdgesv() start time Wed Dec  9 20:01:09 2026
+
+HPL_pdgesv() end time   Wed Dec  9 20:02:00 2026
+
+--VVV--VVV--VVV--VVV--VVV--VVV--VVV--VVV--VVV--VVV--VVV--VVV--VVV--VVV--VVV-
+Max aggregated wall time rfact . . . :               0.64
++ Max aggregated wall time pfact . . :               0.42
++ Max aggregated wall time mxswp . . :               0.36
+Max aggregated wall time update  . . :              49.04
++ Max aggregated wall time laswp . . :               3.15
+Max aggregated wall time up tr sv  . :               0.06
+--------------------------------------------------------------------------------
+||Ax-b||_oo/(eps*(||A||_oo*||x||_oo+||b||_oo)*N)=   1.83799664e-03 ...... PASSED
+================================================================================
+
+Finished      1 tests with the following results:
+              1 tests completed and passed residual checks,
+              0 tests completed and failed residual checks,
+              0 tests skipped because of illegal input values.
+--------------------------------------------------------------------------------
+
+End of Tests.
+================================================================================
+Data final: 2026-12-10T02:02:02Z

@@ -1,0 +1,18 @@
+# Arquivos internos gerados pelo Spack
+.spack-env/
+
+# Diretorios temporarios de execucao do HPL
+.run-*/
+
+# Arquivos temporarios de editores
+*~
+*.swp
+*.swo
+
+# Cache do Python
+__pycache__/
+*.pyc
+
+# Ambientes virtuais Python
+.venv/
+venv/
