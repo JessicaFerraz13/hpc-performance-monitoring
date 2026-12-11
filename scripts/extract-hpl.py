@@ -1,5 +1,7 @@
 from pathlib import Path
 import csv
+import math
+from datetime import datetime
 
 # Caminhos relativos à raiz do projeto.
 pasta_entrada = Path("data/raw/hpl/baseline")
@@ -43,6 +45,29 @@ for op in operacoes:
 colunas += ["limite_residuo", "residuo", "resultado", "arquivo_out", "arquivo_err",
             "registros_binding", "outras_linhas_stderr", "mensagens_stderr",
             "binding_valido", "stderr_sem_mensagens", "diagnostico_binding"]
+
+# Novas colunas: preservam todas as colunas anteriores.
+colunas += ["medicao_valida", "diagnostico_medicao", "baseline_valido"]
+
+# Configuracao esperada para o baseline da Semana 7.
+quantidades_nos = [1, 2, 3]
+repeticoes_esperadas = [1, 2, 3, 4, 5]
+configuracao_esperada = {
+    "N": 32768, "NB": 128, "P": 4,
+    "processos_por_no": 16, "threads_openmp": 1,
+    "threads_openblas": 1, "PMAP": "Column-major process mapping",
+    "limite_residuo": 16.0
+}
+
+# Todos os campos extraidos do .out sao obrigatorios neste baseline.
+campos_obrigatorios = list(campos.values()) + [
+    "repeticao", "versao_mpi", "versao_hpl", "checksum_spack",
+    "checksum_hpl", "N", "NB", "P", "Q", "tempo_s", "gflops",
+    "variante", "limite_residuo", "residuo", "resultado"
+] + parametros
+for op in operacoes:
+    campos_obrigatorios.append("tempo_" + op.replace(" ", "_") + "_s")
+
 
 
 
@@ -132,12 +157,24 @@ def validar_err(arquivo_err, dados):
     dados["diagnostico_binding"] = " | ".join(problemas)
 
 
-def extrair_resultado(arquivo_out):
+def registrar(dados, problemas, coluna, valor):
+    # Nao sobrescreve silenciosamente um campo que aparece duas vezes.
+    if coluna in dados:
+        problemas.append("Campo duplicado: " + coluna)
+    else:
+        dados[coluna] = valor
+
+
+def extrair_resultado(arquivo_out, problemas):
     dados = {}
     dados["arquivo_out"] = arquivo_out.name
 
-    with open(arquivo_out, "r", encoding="utf-8") as arquivo:
-        linhas = arquivo.readlines()
+    try:
+        with open(arquivo_out, "r", encoding="utf-8") as arquivo:
+            linhas = arquivo.readlines()
+    except (OSError, UnicodeError) as erro:
+        problemas.append("Falha na leitura do .out: " + str(erro))
+        linhas = []
 
     lendo_parametros = False
 
@@ -151,10 +188,10 @@ def extrair_resultado(arquivo_out):
             valor = valor.strip()
 
             if chave in campos:
-                dados[campos[chave]] = valor
+                registrar(dados, problemas, campos[chave], valor)
 
             if lendo_parametros and chave in parametros:
-                dados[chave] = valor
+                registrar(dados, problemas, chave, valor)
 
         # Delimita a seção de parâmetros efetivamente utilizados.
         if linha.startswith("The following parameter values will be used:"):
@@ -164,49 +201,52 @@ def extrair_resultado(arquivo_out):
 
         # Versões do software.
         if linha.startswith("mpirun (Open MPI)"):
-            dados["versao_mpi"] = linha.split()[-1]
+            registrar(dados, problemas, "versao_mpi", linha.split()[-1])
 
         if linha.startswith("HPLinpack ") and "--" in linha:
-            dados["versao_hpl"] = linha.split()[1]
+            registrar(dados, problemas, "versao_hpl", linha.split()[1])
 
         # Os checksums estão na linha seguinte ao rótulo.
         if linha == "Checksum do ambiente Spack:" and i + 1 < len(linhas):
             partes = linhas[i + 1].split()
             if partes:
-                dados["checksum_spack"] = partes[0]
+                registrar(dados, problemas, "checksum_spack", partes[0])
 
         if linha == "Checksum da configuracao HPL:" and i + 1 < len(linhas):
             partes = linhas[i + 1].split()
             if partes:
-                dados["checksum_hpl"] = partes[0]
+                registrar(dados, problemas, "checksum_hpl", partes[0])
 
         # Linha final de desempenho (não as linhas de progresso).
         partes = linha.split()
 
         if len(partes) == 7 and linha.startswith(("WC", "WR")):
-            dados["variante"] = partes[0]
-            dados["N"] = int(partes[1])
-            dados["NB"] = int(partes[2])
-            dados["P"] = int(partes[3])
-            dados["Q"] = int(partes[4])
-            dados["tempo_s"] = float(partes[5])
-            dados["gflops"] = float(partes[6])
+            registrar(dados, problemas, "variante", partes[0])
+            registrar(dados, problemas, "N", partes[1])
+            registrar(dados, problemas, "NB", partes[2])
+            registrar(dados, problemas, "P", partes[3])
+            registrar(dados, problemas, "Q", partes[4])
+            registrar(dados, problemas, "tempo_s", partes[5])
+            registrar(dados, problemas, "gflops", partes[6])
 
         # Tempos internos.
         for op in operacoes:
             if "Max aggregated wall time " + op + " " in linha:
                 coluna = "tempo_" + op.replace(" ", "_") + "_s"
-                dados[coluna] = float(linha.split(":")[-1].strip())
+                registrar(dados, problemas, coluna, linha.split(":")[-1].strip())
 
         # Limite usado na validação numérica.
         if linha.startswith("- Computational tests pass if scaled residuals"):
-            dados["limite_residuo"] = float(linha.split()[-1])
+            registrar(dados, problemas, "limite_residuo", linha.split()[-1])
 
         # Resíduo numérico e resultado.
         if linha.startswith("||Ax-b||") and "=" in linha:
             partes = linha.split("=", 1)[1].split()
-            dados["residuo"] = float(partes[0])
-            dados["resultado"] = partes[-1]
+            if partes:
+                registrar(dados, problemas, "residuo", partes[0])
+                registrar(dados, problemas, "resultado", partes[-1])
+            else:
+                problemas.append("Linha de residuo incompleta")
 
     # Identifica a repetição pelo último trecho do nome do job.
     nome_job = dados.get("nome_job", "")
@@ -217,9 +257,184 @@ def extrair_resultado(arquivo_out):
 
     # Valida o .err correspondente ao arquivo .out.
     arquivo_err = arquivo_out.with_suffix(".err")
-    validar_err(arquivo_err, dados)
+    try:
+        validar_err(arquivo_err, dados)
+    except (OSError, UnicodeError) as erro:
+        dados["binding_valido"] = "NAO_VERIFICADO"
+        dados["stderr_sem_mensagens"] = "NAO_VERIFICADO"
+        dados["diagnostico_binding"] = "Falha na leitura do .err: " + str(erro)
 
     return dados
+
+
+def validar_medicao(dados, problemas):
+    # 1. Verifica se os campos obrigatorios estao presentes.
+    for coluna in campos_obrigatorios:
+        if coluna not in dados or dados[coluna] == "":
+            problemas.append("Campo ausente: " + coluna)
+
+    # Converte os numeros somente depois da extracao. Assim, um valor
+    # incorreto nao interrompe o processamento dos outros arquivos.
+    inteiros = ["job_id", "repeticao", "quantidade_nos", "processos_mpi",
+                "processos_por_no", "threads_openmp", "threads_openblas",
+                "N", "NB", "P", "Q"]
+    reais_positivos = ["tempo_s", "gflops", "limite_residuo"]
+    reais_nao_negativos = ["residuo"]
+    for op in operacoes:
+        reais_nao_negativos.append("tempo_" + op.replace(" ", "_") + "_s")
+
+    for coluna in inteiros + reais_positivos + reais_nao_negativos:
+        if coluna not in dados or dados[coluna] == "":
+            continue
+        try:
+            if coluna in inteiros:
+                valor = int(dados[coluna])
+            else:
+                valor = float(dados[coluna])
+            if not math.isfinite(valor) or valor < 0:
+                raise ValueError("Numero invalido")
+            if coluna not in reais_nao_negativos and valor == 0:
+                raise ValueError("Numero deve ser positivo")
+            dados[coluna] = valor
+        except (ValueError, OverflowError):
+            problemas.append("Valor numerico invalido: " + coluna)
+
+    # Datas em UTC e ordem cronologica da execucao.
+    try:
+        inicio = datetime.strptime(dados["data_inicial"], "%Y-%m-%dT%H:%M:%SZ")
+        fim = datetime.strptime(dados["data_final"], "%Y-%m-%dT%H:%M:%SZ")
+        if fim < inicio:
+            problemas.append("Data final anterior a data inicial")
+    except (KeyError, ValueError):
+        problemas.append("Datas ausentes ou invalidas")
+
+    # Verifica o formato SHA-256 (nao recalcula o hash dos arquivos).
+    for coluna in ["checksum_spack", "checksum_hpl"]:
+        valor = dados.get(coluna, "")
+        if len(valor) != 64 or any(c not in "0123456789abcdefABCDEF" for c in valor):
+            problemas.append("Checksum invalido: " + coluna)
+
+    # 2. Consistencia entre nome do arquivo, recursos e grade MPI.
+    try:
+        job_arquivo = int(Path(dados["arquivo_out"]).stem.split("-")[-1])
+        if int(dados["job_id"]) != job_arquivo:
+            problemas.append("JobID diferente do nome do arquivo")
+        nos = int(dados["quantidade_nos"])
+        mpi = int(dados["processos_mpi"])
+        por_no = int(dados["processos_por_no"])
+        if mpi != nos * por_no:
+            problemas.append("MPI diferente de nos x processos por no")
+        if int(dados["P"]) * int(dados["Q"]) != mpi:
+            problemas.append("P x Q diferente da quantidade de processos MPI")
+        if int(dados["Q"]) != 4 * nos:
+            problemas.append("Q diferente do esperado para o baseline")
+    except (KeyError, ValueError, OverflowError):
+        problemas.append("Nao foi possivel verificar a consistencia dos recursos")
+
+    # Configuracao experimental previamente definida para a Semana 7.
+    for coluna, esperado in configuracao_esperada.items():
+        if dados.get(coluna) != esperado:
+            problemas.append("Configuracao diferente da esperada: " + coluna)
+
+    if dados.get("quantidade_nos") not in quantidades_nos:
+        problemas.append("Quantidade de nos fora do baseline")
+    if dados.get("repeticao") not in repeticoes_esperadas:
+        problemas.append("Repeticao fora do baseline")
+
+    # O resultado do HPL, o residuo e o .err precisam estar corretos.
+    if dados.get("resultado") != "PASSED":
+        problemas.append("Validacao numerica do HPL nao aprovada")
+    try:
+        residuo = float(dados["residuo"])
+        limite = float(dados["limite_residuo"])
+        if not (0 <= residuo < limite):
+            problemas.append("Residuo fora do limite")
+    except (KeyError, ValueError):
+        problemas.append("Nao foi possivel verificar o residuo")
+    if dados.get("binding_valido") != "SIM":
+        problemas.append("Binding nao aprovado; confira diagnostico_binding")
+    if dados.get("stderr_sem_mensagens") != "SIM":
+        problemas.append("Confira o arquivo .err")
+
+
+def verificar_consistencia(resultados, problemas_por_medicao, campos_comparacao):
+    # Compara campos que devem permanecer constantes em um grupo.
+    # Se houver divergencia, nao escolhe arbitrariamente uma referencia.
+    for coluna in campos_comparacao:
+        valores = []
+        for dados in resultados:
+            valor = dados.get(coluna)
+            if valor is not None and valor != "" and valor not in valores:
+                valores.append(valor)
+        if len(valores) > 1:
+            for dados in resultados:
+                problemas_por_medicao[dados["arquivo_out"]].append(
+                    "Configuracao divergente entre execucoes: " + coluna
+                )
+
+
+def validar_baseline(resultados, problemas_por_medicao):
+    # 3. Verifica as cinco repeticoes de cada quantidade de nos.
+    problemas_baseline = []
+    for nos in quantidades_nos:
+        grupo = []
+        for dados in resultados:
+            if dados.get("quantidade_nos") == nos:
+                grupo.append(dados)
+
+        for repeticao in repeticoes_esperadas:
+            encontrados = []
+            for dados in grupo:
+                if dados.get("repeticao") == repeticao:
+                    encontrados.append(dados)
+            if len(encontrados) == 0:
+                problemas_baseline.append("Falta: {} no(s), repeticao {}".format(nos, repeticao))
+            elif len(encontrados) > 1:
+                problemas_baseline.append("Duplicada: {} no(s), repeticao {}".format(nos, repeticao))
+                for dados in encontrados:
+                    problemas_por_medicao[dados["arquivo_out"]].append("Repeticao duplicada")
+
+        # O checksum do HPL deve ser igual dentro do mesmo grupo.
+        verificar_consistencia(grupo, problemas_por_medicao, ["checksum_hpl"])
+
+    # Em escalabilidade forte, os parametros abaixo nao devem mudar
+    # quando aumentamos o numero de nos. Q e checksum_hpl podem mudar.
+    # Os campos com valores previamente definidos ja foram verificados
+    # individualmente; nao invalidamos outras medicoes por essa divergencia.
+    campos_constantes = [
+        "PFACT", "NBMIN", "NDIV", "RFACT", "BCAST", "DEPTH", "SWAP",
+        "L1", "U", "EQUIL", "ALIGN", "checksum_spack", "versao_mpi",
+        "versao_hpl", "variante", "btl_tcp_include", "btl_tcp_exclude",
+        "oob_tcp_include"
+    ]
+    verificar_consistencia(resultados, problemas_por_medicao, campos_constantes)
+
+    if len(resultados) != len(quantidades_nos) * len(repeticoes_esperadas):
+        problemas_baseline.append("Quantidade total de medicoes diferente da esperada")
+
+    # 4. Consolida os diagnosticos individuais sem descartar registros.
+    validas = 0
+    for dados in resultados:
+        problemas = problemas_por_medicao[dados["arquivo_out"]]
+        dados["medicao_valida"] = "SIM" if not problemas else "NAO"
+        dados["diagnostico_medicao"] = " | ".join(problemas)
+        if dados["medicao_valida"] == "SIM":
+            validas += 1
+        else:
+            print("ATENCAO:", dados["arquivo_out"], dados["diagnostico_medicao"])
+            if dados.get("diagnostico_binding"):
+                print("  Binding:", dados["diagnostico_binding"])
+
+    if validas != len(resultados):
+        problemas_baseline.append("Existem medicoes invalidas")
+    baseline_valido = "SIM" if not problemas_baseline else "NAO"
+    for dados in resultados:
+        dados["baseline_valido"] = baseline_valido
+
+    for problema in problemas_baseline:
+        print("ATENCAO - baseline:", problema)
+    print("Medicoes validas:", validas, "/", len(resultados))
+    print("Baseline valido:", baseline_valido)
 
 
 # Localiza e processa os arquivos .out em ordem de nome.
@@ -229,20 +444,16 @@ if not arquivos:
     raise SystemExit("Nenhum arquivo .out encontrado em " + str(pasta_entrada))
 
 resultados = []
+problemas_por_medicao = {}
 
 for arquivo_out in arquivos:
-    dados = extrair_resultado(arquivo_out)
+    problemas = []
+    dados = extrair_resultado(arquivo_out, problemas)
+    validar_medicao(dados, problemas)
     resultados.append(dados)
+    problemas_por_medicao[arquivo_out.name] = problemas
 
-    if dados.get("resultado") != "PASSED" or "gflops" not in dados:
-        print("ATENCAO: confira", arquivo_out.name)
-
-    if dados["binding_valido"] != "SIM":
-        print("ATENCAO: binding não validado em", arquivo_out.name)
-        print(dados["diagnostico_binding"])
-
-    if dados["stderr_sem_mensagens"] != "SIM":
-        print("ATENCAO: confira o .err de", arquivo_out.name)
+validar_baseline(resultados, problemas_por_medicao)
 
 # Cria o diretório de saída, caso ainda não exista.
 arquivo_saida.parent.mkdir(parents=True, exist_ok=True)
