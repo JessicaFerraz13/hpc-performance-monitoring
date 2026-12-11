@@ -44,7 +44,7 @@ A seleção automática das interfaces de rede apresentou falhas em execuções 
 |    2 |            299,95 |         853,27 |
 |    3 |            212,37 |        1085,20 |
 
-Foi realizada uma etapa de ajuste experimental (*tuning*), neste *tuning*, foram avaliados os mapeamentos row-major e column-major e, para três nós, as grades 6 × 8 e 4 × 12. A configuração 4 × 12 column-major alcançou 1239,10 GFLOPS, ganho de 14,18% em relação à configuração inicial 6 × 8 row-major com IPoIB. Adotou-se `P = 4` e column-major em todos os cenários para padronizar a execução.
+Foi realizada uma etapa de ajuste experimental (*tuning*), na qual foram avaliados os mapeamentos row-major e column-major e, para três nós, as grades 6 × 8 e 4 × 12. A configuração 4 × 12 column-major alcançou 1239,10 GFLOPS, ganho de 14,18% em relação à configuração inicial 6 × 8 row-major com IPoIB. Adotou-se `P = 4` e column-major em todos os cenários para padronizar a execução.
 
 Os testes de validação e tuning foram exploratórios, com uma execução por configuração; seus resultados não integram as estatísticas do baseline. A causa exata das falhas de comunicação não foi determinada.
 
@@ -90,11 +90,11 @@ python3 scripts/analyze-hpl.py
 python3 scripts/plot-hpl.py
 ```
 
-| Script                                         | Entrada                              | Saída                                                                                                                                                |
-| ---------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`extract-hpl.py`](../scripts/extract-hpl.py) | Logs `.out` e `.err` do baseline | [`baseline_measurements.csv`](../data/processed/hpl/baseline_measurements.csv): medições, metadados e validações                                 |
-| [`analyze-hpl.py`](../scripts/analyze-hpl.py) | `baseline_measurements.csv`        | [`baseline_statistics.csv`](../data/processed/hpl/baseline_statistics.csv) e [`baseline_outliers.csv`](../data/processed/hpl/baseline_outliers.csv) |
-| [`plot-hpl.py`](../scripts/plot-hpl.py)       | `baseline_statistics.csv`          | Quatro gráficos PNG em [`plots/hpl/`](../plots/hpl/)                                                                                                |
+| Script | Entrada | Saída |
+| --- | --- | --- |
+| [`extract-hpl.py`](../scripts/extract-hpl.py) | Logs `.out` e `.err` do baseline | [`measurements.csv`](../data/processed/hpl/baseline/measurements.csv): medições, metadados e validações |
+| [`analyze-hpl.py`](../scripts/analyze-hpl.py) | `measurements.csv` | [`statistics.csv`](../data/processed/hpl/baseline/statistics.csv) e [`outliers.csv`](../data/processed/hpl/baseline/outliers.csv) |
+| [`plot-hpl.py`](../scripts/plot-hpl.py) | `statistics.csv` | Quatro gráficos PNG em [`plots/hpl/baseline/`](../plots/hpl/baseline/) |
 
 A extração verifica a validade numérica do HPL, a consistência das configurações, os recursos, a afinidade MPI, os checksums e a composição do baseline. A análise calcula média, mediana, desvio padrão amostral, mínimo, máximo, coeficiente de variação e possíveis outliers por IQR, além de speed-up e eficiência.
 
@@ -119,13 +119,13 @@ Com três nós, o tempo médio diminuiu aproximadamente 62,43% em relação a um
 ## Gráficos de escalabilidade
 
 <p align="center">
-  <img src="../plots/hpl/baseline_time.png" width="48%">
-  <img src="../plots/hpl/baseline_gflops.png" width="48%">
+  <img src="../plots/hpl/baseline/time.png" width="48%">
+  <img src="../plots/hpl/baseline/gflops.png" width="48%">
 </p>
 
 <p align="center">
-  <img src="../plots/hpl/baseline_speedup.png" width="48%">
-  <img src="../plots/hpl/baseline_efficiency.png" width="48%">
+  <img src="../plots/hpl/baseline/speedup.png" width="48%">
+  <img src="../plots/hpl/baseline/efficiency.png" width="48%">
 </p>
 
 Os gráficos de tempo e GFLOPS apresentam apenas as médias; os desvios padrão permanecem disponíveis no CSV de estatísticas.
@@ -149,15 +149,22 @@ data/
 │   ├── tuning/
 │   └── baseline/
 └── processed/hpl/
-    ├── baseline_measurements.csv
-    ├── baseline_statistics.csv
-    └── baseline_outliers.csv
+    └── baseline/
+        ├── measurements.csv
+        ├── statistics.csv
+        └── outliers.csv
 scripts/
+├── run-hpl-preliminary.sh
 ├── run-hpl.sh
 ├── extract-hpl.py
 ├── analyze-hpl.py
 └── plot-hpl.py
 plots/hpl/
+└── baseline/
+    ├── time.png
+    ├── gflops.png
+    ├── speedup.png
+    └── efficiency.png
 ```
 
 Estrutura resumida dos artefatos relevantes; arquivos auxiliares foram omitidos.

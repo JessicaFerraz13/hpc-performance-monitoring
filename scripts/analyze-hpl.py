@@ -4,10 +4,10 @@ import math
 from statistics import mean, median, stdev
 
 # Caminhos relativos ao diretorio raiz do projeto.
-pasta = Path("data/processed/hpl")
-arquivo_entrada = pasta / "baseline_measurements.csv"
-arquivo_estatisticas = pasta / "baseline_statistics.csv"
-arquivo_outliers = pasta / "baseline_outliers.csv"
+pasta = Path("data/processed/hpl/baseline")
+arquivo_entrada = pasta / "measurements.csv"
+arquivo_estatisticas = pasta / "statistics.csv"
+arquivo_outliers = pasta / "outliers.csv"
 
 quantidades_nos = [1, 2, 3]
 repeticoes_esperadas = [1, 2, 3, 4, 5]

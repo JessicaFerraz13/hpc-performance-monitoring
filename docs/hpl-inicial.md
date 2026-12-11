@@ -64,10 +64,10 @@ A metodologia foi validada funcionalmente com 16 processos MPI em um único nó.
 
 ## Arquivos relacionados
 
-- benchmarks/hpl/HPL.dat
-- benchmarks/hpl/hpl-teste.sh
-- benchmarks/hpl/hpl-1085.out
-- benchmarks/hpl/hpl-1085.err
+- benchmarks/hpl/configs/preliminary/HPL.dat
+- scripts/run-hpl-preliminary.sh
+- data/raw/hpl/preliminary/hpl-1085.out
+- data/raw/hpl/preliminary/hpl-1085.err
 
 ## Conclusão
 

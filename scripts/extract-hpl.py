@@ -5,7 +5,7 @@ from datetime import datetime
 
 # Caminhos relativos à raiz do projeto.
 pasta_entrada = Path("data/raw/hpl/baseline")
-arquivo_saida = Path("data/processed/hpl/baseline_measurements.csv")
+arquivo_saida = Path("data/processed/hpl/baseline/measurements.csv")
 
 # Rótulos do cabeçalho e nomes das colunas do CSV.
 campos = {

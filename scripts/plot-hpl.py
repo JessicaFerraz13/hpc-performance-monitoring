@@ -9,8 +9,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 # Caminhos relativos ao diretorio raiz do projeto.
-arquivo_entrada = Path("data/processed/hpl/baseline_statistics.csv")
-pasta_graficos = Path("plots/hpl")
+arquivo_entrada = Path("data/processed/hpl/baseline/statistics.csv")
+pasta_graficos = Path("plots/hpl/baseline")
 
 
 def ler_estatisticas():
@@ -85,23 +85,23 @@ def main():
     # 1. Tempo de execucao.
     plotar_medias(nos, tempos,
                   "HPL — Tempo de execução", "Tempo médio (s)",
-                  "baseline_time.png")
+                  "time.png")
 
     # 2. Desempenho computacional.
     plotar_medias(nos, gflops,
                   "HPL — Desempenho computacional", "Desempenho médio (GFLOPS)",
-                  "baseline_gflops.png")
+                  "gflops.png")
 
     # 3. Speed-up: a referencia ideal cresce linearmente com os nos.
     plotar_escalabilidade(nos, speedup, nos,
                           "HPL — Speed-up", "Speed-up",
-                          "baseline_speedup.png", margem=0.2)
+                          "speedup.png", margem=0.2)
 
     # 4. Eficiencia: a referencia ideal e 100% para cada configuracao.
     eficiencia_ideal = [100.0 for n in nos]
     plotar_escalabilidade(nos, eficiencia, eficiencia_ideal,
                           "HPL — Eficiência paralela", "Eficiência (%)",
-                          "baseline_efficiency.png", margem=5.0)
+                          "efficiency.png", margem=5.0)
 
 
 if __name__ == "__main__":
