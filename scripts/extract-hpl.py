@@ -1,11 +1,9 @@
 from pathlib import Path
+import argparse
 import csv
 import math
+import sys
 from datetime import datetime
-
-# Caminhos relativos à raiz do projeto.
-pasta_entrada = Path("data/raw/hpl/baseline")
-arquivo_saida = Path("data/processed/hpl/baseline/measurements.csv")
 
 # Rótulos do cabeçalho e nomes das colunas do CSV.
 campos = {
@@ -49,9 +47,7 @@ colunas += ["limite_residuo", "residuo", "resultado", "arquivo_out", "arquivo_er
 # Novas colunas: preservam todas as colunas anteriores.
 colunas += ["medicao_valida", "diagnostico_medicao", "baseline_valido"]
 
-# Configuracao esperada para o baseline da Semana 7.
-quantidades_nos = [1, 2, 3]
-repeticoes_esperadas = [1, 2, 3, 4, 5]
+# Condicoes experimentais de referencia da Semana 7.
 configuracao_esperada = {
     "N": 32768, "NB": 128, "P": 4,
     "processos_por_no": 16, "threads_openmp": 1,
@@ -68,8 +64,53 @@ campos_obrigatorios = list(campos.values()) + [
 for op in operacoes:
     campos_obrigatorios.append("tempo_" + op.replace(" ", "_") + "_s")
 
+def ler_argumentos():
+    parser = argparse.ArgumentParser(
+        description="Extrair e validar resultados do HPL."
+    )
 
+    parser.add_argument("--entrada", type=Path, required=True)
 
+    parser.add_argument("--saida", type=Path, required=True)
+
+    parser.add_argument("--nos", type=int, nargs="+",
+                        choices=[1, 2, 3, 4], required=True)
+
+    parser.add_argument("--repeticoes", type=int, required=True)
+
+    args = parser.parse_args()
+
+    raiz_projeto = Path(__file__).resolve().parent.parent
+
+    saida_baseline = Path(
+        raiz_projeto / "data/processed/hpl/baseline/measurements.csv"
+    )
+
+    if args.saida.resolve() == saida_baseline.resolve():
+        parser.error("Nao e permitido sobrescrever o baseline.")
+
+    if len(set(args.nos)) != len(args.nos):
+        parser.error("Nao repita quantidades de nos.")
+
+    if args.repeticoes <= 0:
+        parser.error("A quantidade de repeticoes deve ser positiva.")
+
+    if not args.entrada.is_dir():
+        parser.error("Diretorio de entrada inexistente ou invalido: "
+                     + str(args.entrada))
+
+    if args.saida.is_dir():
+        parser.error("O caminho de saida nao pode ser um diretorio.")
+
+    if args.saida.parent.exists() and not args.saida.parent.is_dir():
+        parser.error("O caminho pai da saida nao e um diretorio.")
+
+    if args.saida.suffix.lower() != ".csv":
+        parser.error("O arquivo de saida deve ter extensao .csv.")
+
+    args.nos.sort()
+
+    return args
 
 def validar_err(arquivo_err, dados):
     # Por padrão, não consideramos um arquivo ausente como validado.
@@ -267,7 +308,7 @@ def extrair_resultado(arquivo_out, problemas):
     return dados
 
 
-def validar_medicao(dados, problemas):
+def validar_medicao(dados, problemas, quantidades_nos, repeticoes_esperadas):
     # 1. Verifica se os campos obrigatorios estao presentes.
     for coluna in campos_obrigatorios:
         if coluna not in dados or dados[coluna] == "":
@@ -327,7 +368,7 @@ def validar_medicao(dados, problemas):
         if int(dados["P"]) * int(dados["Q"]) != mpi:
             problemas.append("P x Q diferente da quantidade de processos MPI")
         if int(dados["Q"]) != 4 * nos:
-            problemas.append("Q diferente do esperado para o baseline")
+            problemas.append("Q diferente do esperado para a configuração")
     except (KeyError, ValueError, OverflowError):
         problemas.append("Nao foi possivel verificar a consistencia dos recursos")
 
@@ -337,9 +378,9 @@ def validar_medicao(dados, problemas):
             problemas.append("Configuracao diferente da esperada: " + coluna)
 
     if dados.get("quantidade_nos") not in quantidades_nos:
-        problemas.append("Quantidade de nos fora do baseline")
+        problemas.append("Quantidade de nos fora do conjunto esperado")
     if dados.get("repeticao") not in repeticoes_esperadas:
-        problemas.append("Repeticao fora do baseline")
+        problemas.append("Repeticao fora do conjunto esperado")
 
     # O resultado do HPL, o residuo e o .err precisam estar corretos.
     if dados.get("resultado") != "PASSED":
@@ -372,97 +413,153 @@ def verificar_consistencia(resultados, problemas_por_medicao, campos_comparacao)
                     "Configuracao divergente entre execucoes: " + coluna
                 )
 
+def validar_conjunto(resultados, problemas_por_medicao,
+                     quantidades_nos, repeticoes_esperadas):
 
-def validar_baseline(resultados, problemas_por_medicao):
-    # 3. Verifica as cinco repeticoes de cada quantidade de nos.
-    problemas_baseline = []
+    # Verifica as repeticoes esperadas de cada quantidade de nos.
+    problemas_conjunto = []
+
     for nos in quantidades_nos:
         grupo = []
+
         for dados in resultados:
             if dados.get("quantidade_nos") == nos:
                 grupo.append(dados)
 
         for repeticao in repeticoes_esperadas:
             encontrados = []
+
             for dados in grupo:
                 if dados.get("repeticao") == repeticao:
                     encontrados.append(dados)
+
             if len(encontrados) == 0:
-                problemas_baseline.append("Falta: {} no(s), repeticao {}".format(nos, repeticao))
+                problemas_conjunto.append(
+                    "Falta: {} no(s), repeticao {}".format(nos, repeticao)
+                )
+
             elif len(encontrados) > 1:
-                problemas_baseline.append("Duplicada: {} no(s), repeticao {}".format(nos, repeticao))
+                problemas_conjunto.append(
+                    "Duplicada: {} no(s), repeticao {}".format(nos, repeticao)
+                )
+
                 for dados in encontrados:
-                    problemas_por_medicao[dados["arquivo_out"]].append("Repeticao duplicada")
+                    problemas_por_medicao[dados["arquivo_out"]].append(
+                        "Repeticao duplicada"
+                    )
 
         # O checksum do HPL deve ser igual dentro do mesmo grupo.
-        verificar_consistencia(grupo, problemas_por_medicao, ["checksum_hpl"])
+        verificar_consistencia(
+            grupo, problemas_por_medicao, ["checksum_hpl"]
+        )
 
-    # Em escalabilidade forte, os parametros abaixo nao devem mudar
-    # quando aumentamos o numero de nos. Q e checksum_hpl podem mudar.
-    # Os campos com valores previamente definidos ja foram verificados
-    # individualmente; nao invalidamos outras medicoes por essa divergencia.
+    # Parametros constantes nos experimentos de escalabilidade forte.
     campos_constantes = [
         "PFACT", "NBMIN", "NDIV", "RFACT", "BCAST", "DEPTH", "SWAP",
         "L1", "U", "EQUIL", "ALIGN", "checksum_spack", "versao_mpi",
         "versao_hpl", "variante", "btl_tcp_include", "btl_tcp_exclude",
         "oob_tcp_include"
     ]
-    verificar_consistencia(resultados, problemas_por_medicao, campos_constantes)
+
+    verificar_consistencia(
+        resultados, problemas_por_medicao, campos_constantes
+    )
 
     if len(resultados) != len(quantidades_nos) * len(repeticoes_esperadas):
-        problemas_baseline.append("Quantidade total de medicoes diferente da esperada")
+        problemas_conjunto.append(
+            "Quantidade total de medicoes diferente da esperada"
+        )
 
-    # 4. Consolida os diagnosticos individuais sem descartar registros.
+    # Consolida os diagnosticos individuais sem descartar registros.
     validas = 0
+
     for dados in resultados:
         problemas = problemas_por_medicao[dados["arquivo_out"]]
+
         dados["medicao_valida"] = "SIM" if not problemas else "NAO"
         dados["diagnostico_medicao"] = " | ".join(problemas)
+
         if dados["medicao_valida"] == "SIM":
             validas += 1
         else:
-            print("ATENCAO:", dados["arquivo_out"], dados["diagnostico_medicao"])
+            print("ATENCAO:", dados["arquivo_out"],
+                  dados["diagnostico_medicao"])
+
             if dados.get("diagnostico_binding"):
                 print("  Binding:", dados["diagnostico_binding"])
 
     if validas != len(resultados):
-        problemas_baseline.append("Existem medicoes invalidas")
-    baseline_valido = "SIM" if not problemas_baseline else "NAO"
+        problemas_conjunto.append("Existem medicoes invalidas")
+
+    conjunto_valido = not problemas_conjunto
+
+    # Preserva o nome da coluna para manter a compatibilidade.
     for dados in resultados:
-        dados["baseline_valido"] = baseline_valido
+        dados["baseline_valido"] = "SIM" if conjunto_valido else "NAO"
 
-    for problema in problemas_baseline:
-        print("ATENCAO - baseline:", problema)
+    for problema in problemas_conjunto:
+        print("ATENCAO - conjunto:", problema)
+
     print("Medicoes validas:", validas, "/", len(resultados))
-    print("Baseline valido:", baseline_valido)
+    print("Conjunto valido:", "SIM" if conjunto_valido else "NAO")
+
+    return conjunto_valido
 
 
-# Localiza e processa os arquivos .out em ordem de nome.
-arquivos = sorted(pasta_entrada.glob("hpl-*.out"))
+def main():
+    args = ler_argumentos()
 
-if not arquivos:
-    raise SystemExit("Nenhum arquivo .out encontrado em " + str(pasta_entrada))
+    quantidades_nos = args.nos
+    repeticoes_esperadas = list(range(1, args.repeticoes + 1))
 
-resultados = []
-problemas_por_medicao = {}
+    # Localiza os arquivos .out em ordem de nome.
+    arquivos = sorted(args.entrada.glob("hpl-*.out"))
 
-for arquivo_out in arquivos:
-    problemas = []
-    dados = extrair_resultado(arquivo_out, problemas)
-    validar_medicao(dados, problemas)
-    resultados.append(dados)
-    problemas_por_medicao[arquivo_out.name] = problemas
+    print("Diretorio de entrada:", args.entrada)
+    print("Configuracoes de nos:", quantidades_nos)
+    print("Repeticoes por configuracao:", args.repeticoes)
+    print("Medicoes esperadas:", len(quantidades_nos) * args.repeticoes)
 
-validar_baseline(resultados, problemas_por_medicao)
+    resultados = []
+    problemas_por_medicao = {}
 
-# Cria o diretório de saída, caso ainda não exista.
-arquivo_saida.parent.mkdir(parents=True, exist_ok=True)
+    # Extrai e valida cada medicao individualmente.
+    for arquivo_out in arquivos:
+        problemas = []
 
-# Gera o CSV com uma linha por execução.
-with open(arquivo_saida, "w", encoding="utf-8", newline="") as arquivo:
-    escritor = csv.DictWriter(arquivo, fieldnames=colunas)
-    escritor.writeheader()
-    escritor.writerows(resultados)
+        dados = extrair_resultado(arquivo_out, problemas)
 
-print("Total de execucoes:", len(resultados))
-print("CSV gerado:", arquivo_saida)
+        validar_medicao(
+            dados, problemas, quantidades_nos, repeticoes_esperadas
+        )
+
+        resultados.append(dados)
+        problemas_por_medicao[arquivo_out.name] = problemas
+
+    # Valida o conjunto experimental.
+    conjunto_valido = validar_conjunto(
+        resultados, problemas_por_medicao,
+        quantidades_nos, repeticoes_esperadas
+    )
+
+    # Cria o diretorio de saida e gera o CSV.
+    try:
+        args.saida.parent.mkdir(parents=True, exist_ok=True)
+
+        with open(args.saida, "w", encoding="utf-8", newline="") as arquivo:
+            escritor = csv.DictWriter(arquivo, fieldnames=colunas)
+            escritor.writeheader()
+            escritor.writerows(resultados)
+
+    except OSError as erro:
+        print("Erro ao gravar CSV:", erro, file=sys.stderr)
+        return 2
+
+    print("Total de execucoes:", len(resultados))
+    print("CSV gerado:", args.saida)
+
+    return 0 if conjunto_valido else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
