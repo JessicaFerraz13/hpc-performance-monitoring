@@ -3,9 +3,10 @@
 #SBATCH --job-name=hpl
 #SBATCH --partition=all
 #SBATCH --overcommit
+#SBATCH --exclusive
 #SBATCH --time=00:10:00
-#SBATCH --output=data/raw/hpl/baseline/hpl-%j.out
-#SBATCH --error=data/raw/hpl/baseline/hpl-%j.err
+#SBATCH --output=data/raw/hpl/reproduction/hpl-%j.out
+#SBATCH --error=data/raw/hpl/reproduction/hpl-%j.err
 
 set -e
 
@@ -63,10 +64,17 @@ if [[ ! -x "$VIEW/bin/xhpl" || ! -x "$VIEW/bin/mpirun" ]]; then
     exit 1
 fi
 
+# Configurar o ambiente de execucao
 export PATH="$VIEW/bin:$PATH"
 export LC_ALL=C
 export OMP_NUM_THREADS=1
 export OPENBLAS_NUM_THREADS=1
+
+# Padronizar a comunicacao MPI conforme o baseline
+export OMPI_MCA_btl_tcp_if_include=ib0
+unset OMPI_MCA_btl_tcp_if_exclude
+unset OMPI_MCA_oob_tcp_if_include
+unset OMPI_MCA_oob_tcp_if_exclude
 
 # Criar diretorio de trabalho exclusivo para o job
 WORK_DIR=$(mktemp -d "$PROJECT_DIR/benchmarks/hpl/.run-${SLURM_JOB_ID}-XXXXXX")
@@ -109,13 +117,22 @@ sha256sum HPL.dat
 echo "Configuracao utilizada:"
 cat HPL.dat
 
-# Executar o benchmark
-mpirun -np "$TASKS" \
-       --nooversubscribe \
-       --map-by "ppr:${TASKS_PER_NODE}:node" \
-       --bind-to core \
-       --display-allocation \
-       --report-bindings \
-       "$VIEW/bin/xhpl"
+# Executar o benchmark e verificar o codigo de retorno
+if mpirun -np "$TASKS" \
+          --nooversubscribe \
+          --map-by "ppr:${TASKS_PER_NODE}:node" \
+          --bind-to core \
+          --display-allocation \
+          --report-bindings \
+          "$VIEW/bin/xhpl"; then
 
-echo "Data final: $(date -u +%FT%TZ)"
+    echo "Data final: $(date -u +%FT%TZ)"
+
+else
+    STATUS=$?
+
+    echo "Data final: $(date -u +%FT%TZ)"
+    echo "Erro: mpirun terminou com codigo $STATUS." >&2
+
+    exit "$STATUS"
+fi

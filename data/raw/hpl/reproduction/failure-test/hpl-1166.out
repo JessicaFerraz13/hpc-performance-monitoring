@@ -1,0 +1,57 @@
+========================================
+HPL - Monitoramento de desempenho
+========================================
+Data inicial: 2026-12-11T07:41:47Z
+JobID: 1166
+Nos: n002
+Quantidade de nos: 1
+Processos MPI: 16
+Processos por no: 16
+Nome do job: hpl-failure-test
+Interface BTL TCP include: ib0
+Interface BTL TCP exclude: default
+Interface OOB TCP include: auto
+Threads OpenMP: 1
+Threads OpenBLAS: 1
+Configuracao: /home/jfrosario/hpc-performance-monitoring/benchmarks/hpl/configs/reference/hpl-1-no.dat
+Executavel HPL: /home/jfrosario/spack/opt/spack/linux-x86_64_v3/hpl-2.3-ed2d6qlxz3cogegtx537s5ippjagd435/bin/xhpl
+mpirun (Open MPI) 4.1.8
+
+Report bugs to http://www.open-mpi.org/community/help/
+Checksum do ambiente Spack:
+72fbf075276f7a01a12f12a4cd30b9d975b02d17fea2ee3a08ffdef16dfe19d3  /home/jfrosario/hpc-performance-monitoring/benchmarks/spack-env/spack.lock
+Checksum da configuracao HPL:
+863542e3c4fb5e6fe246ca7a431b9eadce91edb76c15e0bd93e0d89e2f7d1369  HPL.dat
+Configuracao utilizada:
+HPLinpack benchmark input file
+Innovative Computing Laboratory, University of Tennessee
+HPL.out      output file name (if any)
+6            device out (6=stdout,7=stderr,file)
+1            # of problems sizes (N)
+32768        Ns
+1            # of NBs
+128          NBs
+1            PMAP process mapping (0=Row-,1=Column-major)
+1            # of process grids (P x Q)
+4            Ps
+4            Qs
+16.0         threshold
+1            # of panel fact
+1            PFACTs (0=left, 1=Crout, 2=Right)
+1            # of recursive stopping criterium
+4            NBMINs (>= 1)
+1            # of panels in recursion
+2            NDIVs
+1            # of recursive panel fact.
+2            RFACTs (0=left, 1=Crout, 2=Right)
+1            # of broadcast
+1            BCASTs (0=1rg,1=1rM,2=2rg,3=2rM,4=Lng,5=LnM)
+1            # of lookahead depth
+0            DEPTHs (>=0)
+2            SWAP (0=bin-exch,1=long,2=mix)
+128          swapping threshold
+0            L1 in (0=transposed,1=no-transposed) form
+0            U  in (0=transposed,1=no-transposed) form
+1            Equilibration (0=no,1=yes)
+8            memory alignment in double (> 0)
+Data final: 2026-12-11T07:41:47Z
