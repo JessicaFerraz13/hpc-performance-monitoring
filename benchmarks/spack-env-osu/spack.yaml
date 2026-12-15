@@ -1,0 +1,7 @@
+spack:
+  specs:
+  - osu-micro-benchmarks@=7.5.3~cuda~graphing~papi~rocm target=x86_64_v3 ^/usptl2xdzgktn2srvgwsoq2d3ivoqkv2
+  view: true
+  concretizer:
+    unify: true
+    reuse: true
