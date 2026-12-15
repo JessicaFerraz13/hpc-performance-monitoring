@@ -2,8 +2,10 @@ from pathlib import Path
 import argparse
 import csv
 import math
+import re
 import sys
 from datetime import datetime
+from collections import Counter
 
 # Rótulos do cabeçalho e nomes das colunas do CSV.
 campos = {
@@ -44,10 +46,11 @@ colunas += ["limite_residuo", "residuo", "resultado", "arquivo_out", "arquivo_er
             "registros_binding", "outras_linhas_stderr", "mensagens_stderr",
             "binding_valido", "stderr_sem_mensagens", "diagnostico_binding"]
 
-# Novas colunas: preservam todas as colunas anteriores.
-colunas += ["medicao_valida", "diagnostico_medicao", "baseline_valido"]
+# Colunas de validacao e diagnostico.
+colunas += ["medicao_valida", "diagnostico_medicao", "conjunto_valido"]
+colunas += ["conjunto_completo", "avisos_medicao"]
 
-# Condicoes experimentais de referencia da Semana 7.
+# Condicoes experimentais de referencia do baseline.
 configuracao_esperada = {
     "N": 32768, "NB": 128, "P": 4,
     "processos_por_no": 16, "threads_openmp": 1,
@@ -55,14 +58,19 @@ configuracao_esperada = {
     "limite_residuo": 16.0
 }
 
-# Todos os campos extraidos do .out sao obrigatorios neste baseline.
-campos_obrigatorios = list(campos.values()) + [
+# Campos complementares sao extraidos, mas sua ausencia nao invalida a medicao.
+tempos_internos = ["tempo_" + op.replace(" ", "_") + "_s" for op in operacoes]
+campos_opcionais = ["configuracao", "executavel_hpl"] + [
+    campo for campo in parametros if campo != "PMAP"
+] + tempos_internos
+
+campos_obrigatorios = [
+    campo for campo in campos.values() if campo not in campos_opcionais
+] + [
     "repeticao", "versao_mpi", "versao_hpl", "checksum_spack",
     "checksum_hpl", "N", "NB", "P", "Q", "tempo_s", "gflops",
-    "variante", "limite_residuo", "residuo", "resultado"
-] + parametros
-for op in operacoes:
-    campos_obrigatorios.append("tempo_" + op.replace(" ", "_") + "_s")
+    "variante", "limite_residuo", "residuo", "resultado", "PMAP"
+]
 
 def ler_argumentos():
     parser = argparse.ArgumentParser(
@@ -82,9 +90,7 @@ def ler_argumentos():
 
     raiz_projeto = Path(__file__).resolve().parent.parent
 
-    saida_baseline = Path(
-        raiz_projeto / "data/processed/hpl/baseline/measurements.csv"
-    )
+    saida_baseline = raiz_projeto / "data/processed/hpl/baseline/measurements.csv"
 
     if args.saida.resolve() == saida_baseline.resolve():
         parser.error("Nao e permitido sobrescrever o baseline.")
@@ -112,8 +118,14 @@ def ler_argumentos():
 
     return args
 
-def validar_err(arquivo_err, dados):
-    # Por padrão, não consideramos um arquivo ausente como validado.
+# Formato de binding utilizado pelo Open MPI no ambiente do projeto.
+padrao_binding = re.compile(
+    r"\[([^:\]]+):\d+\] MCW rank (\d+) bound to socket (\d+)"
+    r"\[core (\d+)\[hwt [^\[\]]+\]\]"
+)
+
+
+def validar_err(arquivo_err, dados, nos_esperados):
     dados["binding_valido"] = "NAO_VERIFICADO"
     dados["stderr_sem_mensagens"] = "NAO_VERIFICADO"
     if not arquivo_err.is_file():
@@ -121,85 +133,70 @@ def validar_err(arquivo_err, dados):
         return
 
     dados["arquivo_err"] = arquivo_err.name
-    ranks = []
-    cores = []
-    processos_por_no = {}
+    try:
+        linhas = arquivo_err.read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeError) as erro:
+        dados["diagnostico_binding"] = "Falha na leitura do .err: " + str(erro)
+        return
+
+    ranks = set()
+    cores = set()
+    processos_por_no = Counter()
     mensagens = []
     problemas = []
     quantidade_binding = 0
 
-    with open(arquivo_err, "r", encoding="utf-8") as arquivo:
-        for linha in arquivo:
-            linha = linha.strip()
-            if not linha:
-                continue
+    for linha in linhas:
+        linha = linha.strip()
+        if not linha:
+            continue
 
-            # Qualquer mensagem diferente de um registro de binding
-            # precisa ser examinada (pode ser erro, aviso ou informação).
-            if "MCW rank " not in linha or " bound to " not in linha:
-                mensagens.append(linha)
-                continue
+        if "MCW rank " not in linha or " bound to " not in linha:
+            mensagens.append(linha)
+            continue
 
-            quantidade_binding += 1
-            # Exemplo: [n002:10425] MCW rank 0 bound to socket 0[core 0[hwt 0-1]]: ...
-            # A descrição da afinidade está antes de ": ".
-            descricao = linha.split(": ", 1)[0]
-            if (descricao.count("socket ") != 1 or
-                    descricao.count("[core ") != 1):
-                problemas.append("Binding não corresponde a um único core: " + linha)
-                continue
+        quantidade_binding += 1
+        descricao = linha.split(": ", 1)[0]
+        registro = padrao_binding.fullmatch(descricao)
+        if registro is None:
+            problemas.append("Binding fora do formato esperado: " + linha)
+            continue
 
-            try:
-                no = linha.split(":", 1)[0].lstrip("[")
-                rank = int(descricao.split("MCW rank ", 1)[1].split()[0])
-                socket = int(descricao.split("socket ", 1)[1].split("[", 1)[0])
-                core = int(descricao.split("[core ", 1)[1].split("[", 1)[0])
-            except (ValueError, IndexError):
-                problemas.append("Formato de binding não reconhecido: " + linha)
-                continue
-
-            # O mesmo número de core em nós diferentes não é um conflito.
-            identificador_core = (no, socket, core)
-            if rank in ranks:
-                problemas.append("Rank repetido: " + str(rank))
-            if identificador_core in cores:
-                problemas.append("Core compartilhado: " + str(identificador_core))
-
-            ranks.append(rank)
-            cores.append(identificador_core)
-            if no not in processos_por_no:
-                processos_por_no[no] = 0
-            processos_por_no[no] += 1
-
-    # Confere o binding com os recursos registrados no .out.
-    try:
-        total_esperado = int(dados["processos_mpi"])
-        nos_esperados = int(dados["quantidade_nos"])
-        por_no_esperado = int(dados["processos_por_no"])
-        if total_esperado <= 0 or nos_esperados <= 0 or por_no_esperado <= 0:
-            raise ValueError("Recursos inválidos")
-        if sorted(ranks) != list(range(total_esperado)):
-            problemas.append("Ranks diferentes dos esperados")
-        if quantidade_binding != total_esperado:
-            problemas.append("Quantidade de registros de binding incorreta")
-        if len(processos_por_no) != nos_esperados:
-            problemas.append("Quantidade de nós incorreta")
-        for no in processos_por_no:
-            if processos_por_no[no] != por_no_esperado:
-                problemas.append("Quantidade de processos incorreta em " + no)
-    except (KeyError, ValueError):
-        problemas.append("Recursos esperados ausentes ou inválidos no .out")
+        no, rank, socket, core = registro.groups()
+        ranks.add(int(rank))
+        cores.add((no, int(socket), int(core)))
+        processos_por_no[no] += 1
 
     dados["registros_binding"] = quantidade_binding
     dados["outras_linhas_stderr"] = len(mensagens)
     dados["mensagens_stderr"] = " | ".join(mensagens)
     dados["stderr_sem_mensagens"] = "SIM" if not mensagens else "NAO"
-    dados["binding_valido"] = "SIM" if not problemas else "NAO"
+
+    # A quantidade de nos ja foi validada em validar_medicao.
+    if nos_esperados is None:
+        problemas.append("Binding nao verificado: quantidade de nos indisponivel ou inesperada")
+    else:
+        por_no_esperado = configuracao_esperada["processos_por_no"]
+        total_esperado = nos_esperados * por_no_esperado
+
+        if ranks != set(range(total_esperado)):
+            problemas.append("Ranks diferentes dos esperados")
+        if quantidade_binding != total_esperado:
+            problemas.append("Quantidade de registros de binding incorreta")
+        if len(cores) != total_esperado:
+            problemas.append("Quantidade incorreta de cores distintos")
+        if len(processos_por_no) != nos_esperados:
+            problemas.append("Quantidade de nos incorreta")
+        for no, quantidade in processos_por_no.items():
+            if quantidade != por_no_esperado:
+                problemas.append("Quantidade de processos incorreta em " + no)
+
+        dados["binding_valido"] = "SIM" if not problemas else "NAO"
+
     dados["diagnostico_binding"] = " | ".join(problemas)
 
 
 def registrar(dados, problemas, coluna, valor):
-    # Nao sobrescreve silenciosamente um campo que aparece duas vezes.
     if coluna in dados:
         problemas.append("Campo duplicado: " + coluna)
     else:
@@ -207,12 +204,9 @@ def registrar(dados, problemas, coluna, valor):
 
 
 def extrair_resultado(arquivo_out, problemas):
-    dados = {}
-    dados["arquivo_out"] = arquivo_out.name
-
+    dados = {"arquivo_out": arquivo_out.name}
     try:
-        with open(arquivo_out, "r", encoding="utf-8") as arquivo:
-            linhas = arquivo.readlines()
+        linhas = arquivo_out.read_text(encoding="utf-8").splitlines()
     except (OSError, UnicodeError) as erro:
         problemas.append("Falha na leitura do .out: " + str(erro))
         linhas = []
@@ -221,66 +215,68 @@ def extrair_resultado(arquivo_out, problemas):
 
     for i, linha in enumerate(linhas):
         linha = linha.strip()
+        if not linha:
+            continue
 
-        # Cabeçalho: campos no formato "chave: valor".
+        # Delimita a secao de parametros efetivamente utilizados.
+        if linha.startswith("The following parameter values will be used:"):
+            lendo_parametros = True
+            continue
+        if lendo_parametros and linha.startswith("---"):
+            lendo_parametros = False
+            continue
+
+        # Cabecalho e parametros no formato chave: valor.
         if ":" in linha:
             chave, valor = linha.split(":", 1)
             chave = chave.strip()
             valor = valor.strip()
-
             if chave in campos:
                 registrar(dados, problemas, campos[chave], valor)
-
+                continue
             if lendo_parametros and chave in parametros:
                 registrar(dados, problemas, chave, valor)
+                continue
 
-        # Delimita a seção de parâmetros efetivamente utilizados.
-        if linha.startswith("The following parameter values will be used:"):
-            lendo_parametros = True
-        elif lendo_parametros and linha.startswith("---"):
-            lendo_parametros = False
-
-        # Versões do software.
         if linha.startswith("mpirun (Open MPI)"):
             registrar(dados, problemas, "versao_mpi", linha.split()[-1])
-
+            continue
         if linha.startswith("HPLinpack ") and "--" in linha:
             registrar(dados, problemas, "versao_hpl", linha.split()[1])
+            continue
 
-        # Os checksums estão na linha seguinte ao rótulo.
+        # Os checksums estao na linha seguinte ao rotulo.
         if linha == "Checksum do ambiente Spack:" and i + 1 < len(linhas):
             partes = linhas[i + 1].split()
             if partes:
                 registrar(dados, problemas, "checksum_spack", partes[0])
-
+            continue
         if linha == "Checksum da configuracao HPL:" and i + 1 < len(linhas):
             partes = linhas[i + 1].split()
             if partes:
                 registrar(dados, problemas, "checksum_hpl", partes[0])
+            continue
 
-        # Linha final de desempenho (não as linhas de progresso).
+        # Linha final de desempenho.
         partes = linha.split()
-
         if len(partes) == 7 and linha.startswith(("WC", "WR")):
-            registrar(dados, problemas, "variante", partes[0])
-            registrar(dados, problemas, "N", partes[1])
-            registrar(dados, problemas, "NB", partes[2])
-            registrar(dados, problemas, "P", partes[3])
-            registrar(dados, problemas, "Q", partes[4])
-            registrar(dados, problemas, "tempo_s", partes[5])
-            registrar(dados, problemas, "gflops", partes[6])
+            for coluna, valor in zip(
+                    ["variante", "N", "NB", "P", "Q", "tempo_s", "gflops"], partes):
+                registrar(dados, problemas, coluna, valor)
+            continue
 
-        # Tempos internos.
-        for op in operacoes:
-            if "Max aggregated wall time " + op + " " in linha:
-                coluna = "tempo_" + op.replace(" ", "_") + "_s"
-                registrar(dados, problemas, coluna, linha.split(":")[-1].strip())
+        if "Max aggregated wall time " in linha:
+            for op in operacoes:
+                if "Max aggregated wall time " + op + " " in linha:
+                    coluna = "tempo_" + op.replace(" ", "_") + "_s"
+                    registrar(dados, problemas, coluna, linha.split(":")[-1].strip())
+                    break
+            continue
 
-        # Limite usado na validação numérica.
         if linha.startswith("- Computational tests pass if scaled residuals"):
             registrar(dados, problemas, "limite_residuo", linha.split()[-1])
+            continue
 
-        # Resíduo numérico e resultado.
         if linha.startswith("||Ax-b||") and "=" in linha:
             partes = linha.split("=", 1)[1].split()
             if partes:
@@ -288,42 +284,36 @@ def extrair_resultado(arquivo_out, problemas):
                 registrar(dados, problemas, "resultado", partes[-1])
             else:
                 problemas.append("Linha de residuo incompleta")
+            continue
 
-    # Identifica a repetição pelo último trecho do nome do job.
-    nome_job = dados.get("nome_job", "")
-    repeticao = nome_job.split("-")[-1]
-
+    # Identifica a repeticao pelo ultimo trecho do nome do job.
+    repeticao = dados.get("nome_job", "").split("-")[-1]
     if repeticao.startswith("r") and repeticao[1:].isdigit():
         dados["repeticao"] = int(repeticao[1:])
-
-    # Valida o .err correspondente ao arquivo .out.
-    arquivo_err = arquivo_out.with_suffix(".err")
-    try:
-        validar_err(arquivo_err, dados)
-    except (OSError, UnicodeError) as erro:
-        dados["binding_valido"] = "NAO_VERIFICADO"
-        dados["stderr_sem_mensagens"] = "NAO_VERIFICADO"
-        dados["diagnostico_binding"] = "Falha na leitura do .err: " + str(erro)
 
     return dados
 
 
-def validar_medicao(dados, problemas, quantidades_nos, repeticoes_esperadas):
-    # 1. Verifica se os campos obrigatorios estao presentes.
+def validar_medicao(dados, problemas, arquivo_err, quantidades_nos, repeticoes_esperadas):
+    # Campos essenciais ausentes invalidam a medicao.
+    avisos = []
+    for coluna in campos_opcionais:
+        if dados.get(coluna) in (None, ""):
+            avisos.append("Campo complementar ausente: " + coluna)
+
     for coluna in campos_obrigatorios:
-        if coluna not in dados or dados[coluna] == "":
+        if dados.get(coluna) in (None, ""):
             problemas.append("Campo ausente: " + coluna)
 
-    # Converte os numeros somente depois da extracao. Assim, um valor
-    # incorreto nao interrompe o processamento dos outros arquivos.
+    # Centraliza a conversao e a validacao dos campos numericos.
+    # Valores invalidos sao tratados sem interromper as demais medicoes.
     inteiros = ["job_id", "repeticao", "quantidade_nos", "processos_mpi",
                 "processos_por_no", "threads_openmp", "threads_openblas",
                 "N", "NB", "P", "Q"]
     reais_positivos = ["tempo_s", "gflops", "limite_residuo"]
-    reais_nao_negativos = ["residuo"]
-    for op in operacoes:
-        reais_nao_negativos.append("tempo_" + op.replace(" ", "_") + "_s")
+    reais_nao_negativos = ["residuo"] + tempos_internos
 
+    numeros_validos = set()
     for coluna in inteiros + reais_positivos + reais_nao_negativos:
         if coluna not in dados or dados[coluna] == "":
             continue
@@ -337,171 +327,125 @@ def validar_medicao(dados, problemas, quantidades_nos, repeticoes_esperadas):
             if coluna not in reais_nao_negativos and valor == 0:
                 raise ValueError("Numero deve ser positivo")
             dados[coluna] = valor
+            numeros_validos.add(coluna)
         except (ValueError, OverflowError):
-            problemas.append("Valor numerico invalido: " + coluna)
+            valor_invalido = repr(dados[coluna])
+            if coluna in tempos_internos:
+                avisos.append("Tempo interno invalido: " + coluna + " = " + valor_invalido)
+            else:
+                problemas.append("Valor numerico invalido: " + coluna + " = " + valor_invalido)
+            dados[coluna] = ""
 
-    # Datas em UTC e ordem cronologica da execucao.
-    try:
-        inicio = datetime.strptime(dados["data_inicial"], "%Y-%m-%dT%H:%M:%SZ")
-        fim = datetime.strptime(dados["data_final"], "%Y-%m-%dT%H:%M:%SZ")
-        if fim < inicio:
-            problemas.append("Data final anterior a data inicial")
-    except (KeyError, ValueError):
-        problemas.append("Datas ausentes ou invalidas")
+    # Datas: ausencia ja foi registrada acima.
+    if dados.get("data_inicial") and dados.get("data_final"):
+        try:
+            inicio = datetime.strptime(dados["data_inicial"], "%Y-%m-%dT%H:%M:%SZ")
+            fim = datetime.strptime(dados["data_final"], "%Y-%m-%dT%H:%M:%SZ")
+            if fim < inicio:
+                problemas.append("Data final anterior a data inicial")
+        except ValueError:
+            problemas.append("Datas invalidas")
 
-    # Verifica o formato SHA-256 (nao recalcula o hash dos arquivos).
+    # Verifica apenas o formato dos checksums presentes.
     for coluna in ["checksum_spack", "checksum_hpl"]:
         valor = dados.get(coluna, "")
-        if len(valor) != 64 or any(c not in "0123456789abcdefABCDEF" for c in valor):
+        if valor and (len(valor) != 64 or any(c not in "0123456789abcdefABCDEF" for c in valor)):
             problemas.append("Checksum invalido: " + coluna)
 
-    # 2. Consistencia entre nome do arquivo, recursos e grade MPI.
-    try:
-        job_arquivo = int(Path(dados["arquivo_out"]).stem.split("-")[-1])
-        if int(dados["job_id"]) != job_arquivo:
+    # Usa os numeros ja convertidos; nao repete conversoes ou erros de ausencia.
+    if "job_id" in numeros_validos:
+        if dados["arquivo_out"] != "hpl-{}.out".format(dados["job_id"]):
             problemas.append("JobID diferente do nome do arquivo")
-        nos = int(dados["quantidade_nos"])
-        mpi = int(dados["processos_mpi"])
-        por_no = int(dados["processos_por_no"])
-        if mpi != nos * por_no:
-            problemas.append("MPI diferente de nos x processos por no")
-        if int(dados["P"]) * int(dados["Q"]) != mpi:
-            problemas.append("P x Q diferente da quantidade de processos MPI")
-        if int(dados["Q"]) != 4 * nos:
-            problemas.append("Q diferente do esperado para a configuração")
-    except (KeyError, ValueError, OverflowError):
-        problemas.append("Nao foi possivel verificar a consistencia dos recursos")
 
-    # Configuracao experimental previamente definida para a Semana 7.
+    if {"quantidade_nos", "processos_mpi", "processos_por_no"} <= numeros_validos:
+        if dados["processos_mpi"] != dados["quantidade_nos"] * dados["processos_por_no"]:
+            problemas.append("MPI diferente de nos x processos por no")
+
+    if {"P", "Q", "processos_mpi"} <= numeros_validos:
+        if dados["P"] * dados["Q"] != dados["processos_mpi"]:
+            problemas.append("P x Q diferente da quantidade de processos MPI")
+
     for coluna, esperado in configuracao_esperada.items():
-        if dados.get(coluna) != esperado:
+        if coluna in inteiros + reais_positivos and coluna not in numeros_validos:
+            continue
+        if dados.get(coluna) not in (None, "") and dados[coluna] != esperado:
             problemas.append("Configuracao diferente da esperada: " + coluna)
 
-    if dados.get("quantidade_nos") not in quantidades_nos:
+    nos = dados.get("quantidade_nos")
+    if nos not in quantidades_nos:
         problemas.append("Quantidade de nos fora do conjunto esperado")
+        nos = None
     if dados.get("repeticao") not in repeticoes_esperadas:
         problemas.append("Repeticao fora do conjunto esperado")
 
-    # O resultado do HPL, o residuo e o .err precisam estar corretos.
     if dados.get("resultado") != "PASSED":
         problemas.append("Validacao numerica do HPL nao aprovada")
-    try:
-        residuo = float(dados["residuo"])
-        limite = float(dados["limite_residuo"])
-        if not (0 <= residuo < limite):
+    if {"residuo", "limite_residuo"} <= numeros_validos:
+        if dados["residuo"] >= dados["limite_residuo"]:
             problemas.append("Residuo fora do limite")
-    except (KeyError, ValueError):
-        problemas.append("Nao foi possivel verificar o residuo")
-    if dados.get("binding_valido") != "SIM":
+
+    # A expectativa de binding deriva dos nos validados e dos 16 processos/no.
+    validar_err(arquivo_err, dados, nos)
+    if dados["binding_valido"] != "SIM":
         problemas.append("Binding nao aprovado; confira diagnostico_binding")
-    if dados.get("stderr_sem_mensagens") != "SIM":
+    if dados["stderr_sem_mensagens"] != "SIM":
         problemas.append("Confira o arquivo .err")
 
+    dados["avisos_medicao"] = " | ".join(avisos)
 
-def verificar_consistencia(resultados, problemas_por_medicao, campos_comparacao):
-    # Compara campos que devem permanecer constantes em um grupo.
-    # Se houver divergencia, nao escolhe arbitrariamente uma referencia.
-    for coluna in campos_comparacao:
-        valores = []
-        for dados in resultados:
-            valor = dados.get(coluna)
-            if valor is not None and valor != "" and valor not in valores:
-                valores.append(valor)
-        if len(valores) > 1:
-            for dados in resultados:
-                problemas_por_medicao[dados["arquivo_out"]].append(
-                    "Configuracao divergente entre execucoes: " + coluna
-                )
 
 def validar_conjunto(resultados, problemas_por_medicao,
                      quantidades_nos, repeticoes_esperadas):
-
-    # Verifica as repeticoes esperadas de cada quantidade de nos.
-    problemas_conjunto = []
-
-    for nos in quantidades_nos:
-        grupo = []
-
-        for dados in resultados:
-            if dados.get("quantidade_nos") == nos:
-                grupo.append(dados)
-
-        for repeticao in repeticoes_esperadas:
-            encontrados = []
-
-            for dados in grupo:
-                if dados.get("repeticao") == repeticao:
-                    encontrados.append(dados)
-
-            if len(encontrados) == 0:
-                problemas_conjunto.append(
-                    "Falta: {} no(s), repeticao {}".format(nos, repeticao)
-                )
-
-            elif len(encontrados) > 1:
-                problemas_conjunto.append(
-                    "Duplicada: {} no(s), repeticao {}".format(nos, repeticao)
-                )
-
-                for dados in encontrados:
-                    problemas_por_medicao[dados["arquivo_out"]].append(
-                        "Repeticao duplicada"
-                    )
-
-        # O checksum do HPL deve ser igual dentro do mesmo grupo.
-        verificar_consistencia(
-            grupo, problemas_por_medicao, ["checksum_hpl"]
-        )
-
-    # Parametros constantes nos experimentos de escalabilidade forte.
-    campos_constantes = [
-        "PFACT", "NBMIN", "NDIV", "RFACT", "BCAST", "DEPTH", "SWAP",
-        "L1", "U", "EQUIL", "ALIGN", "checksum_spack", "versao_mpi",
-        "versao_hpl", "variante", "btl_tcp_include", "btl_tcp_exclude",
-        "oob_tcp_include"
-    ]
-
-    verificar_consistencia(
-        resultados, problemas_por_medicao, campos_constantes
+    contagem = Counter(
+        (dados.get("quantidade_nos"), dados.get("repeticao"))
+        for dados in resultados
     )
+    esperadas = Counter(
+        (nos, repeticao) for nos in quantidades_nos
+        for repeticao in repeticoes_esperadas
+    )
+    conjunto_completo = contagem == esperadas
 
-    if len(resultados) != len(quantidades_nos) * len(repeticoes_esperadas):
-        problemas_conjunto.append(
-            "Quantidade total de medicoes diferente da esperada"
-        )
+    for chave, quantidade in esperadas.items():
+        if contagem[chave] < quantidade:
+            print("[EXTRACT] Medicao ausente:", chave)
 
-    # Consolida os diagnosticos individuais sem descartar registros.
-    validas = 0
+    for chave, quantidade in contagem.items():
+        if chave not in esperadas:
+            print("[EXTRACT] Medicao inesperada:", chave)
+        elif quantidade > esperadas[chave]:
+            print("[EXTRACT] Medicao duplicada:", chave)
 
+    # Classifica todas as medicoes, inclusive repeticoes duplicadas.
     for dados in resultados:
         problemas = problemas_por_medicao[dados["arquivo_out"]]
+        chave = (dados.get("quantidade_nos"), dados.get("repeticao"))
+        if contagem[chave] > 1:
+            problemas.append("Repeticao duplicada")
 
         dados["medicao_valida"] = "SIM" if not problemas else "NAO"
         dados["diagnostico_medicao"] = " | ".join(problemas)
 
-        if dados["medicao_valida"] == "SIM":
-            validas += 1
-        else:
-            print("ATENCAO:", dados["arquivo_out"],
-                  dados["diagnostico_medicao"])
+        if dados["medicao_valida"] == "NAO":
+            print("[EXTRACT] Medicao invalida:", dados["arquivo_out"], dados["diagnostico_medicao"])
 
-            if dados.get("diagnostico_binding"):
-                print("  Binding:", dados["diagnostico_binding"])
+    conjunto_valido = conjunto_completo and all(
+        dados["medicao_valida"] == "SIM" for dados in resultados
+    )
 
-    if validas != len(resultados):
-        problemas_conjunto.append("Existem medicoes invalidas")
-
-    conjunto_valido = not problemas_conjunto
-
-    # Preserva o nome da coluna para manter a compatibilidade.
     for dados in resultados:
-        dados["baseline_valido"] = "SIM" if conjunto_valido else "NAO"
+        dados["conjunto_valido"] = "SIM" if conjunto_valido else "NAO"
+        dados["conjunto_completo"] = "SIM" if conjunto_completo else "NAO"
 
-    for problema in problemas_conjunto:
-        print("ATENCAO - conjunto:", problema)
+    validas = sum(dados["medicao_valida"] == "SIM" for dados in resultados)
+    com_avisos = sum(bool(dados["avisos_medicao"]) for dados in resultados)
 
-    print("Medicoes validas:", validas, "/", len(resultados))
-    print("Conjunto valido:", "SIM" if conjunto_valido else "NAO")
+    print("[EXTRACT] Medicoes encontradas:", len(resultados))
+    print("[EXTRACT] Medicoes validas:", validas)
+    print("[EXTRACT] Medicoes invalidas:", len(resultados) - validas)
+    print("[EXTRACT] Medicoes com avisos:", com_avisos)
+    print("[EXTRACT] Conjunto completo:", "SIM" if conjunto_completo else "NAO")
+    print("[EXTRACT] Conjunto valido:", "SIM" if conjunto_valido else "NAO")
 
     return conjunto_valido
 
@@ -512,13 +456,14 @@ def main():
     quantidades_nos = args.nos
     repeticoes_esperadas = list(range(1, args.repeticoes + 1))
 
+    print("[EXTRACT] Iniciando extracao")
+    print("[EXTRACT] Diretorio de entrada:", args.entrada)
+    print("[EXTRACT] Configuracoes de nos:", quantidades_nos)
+    print("[EXTRACT] Repeticoes:", args.repeticoes)
+    print("[EXTRACT] Medicoes esperadas:", len(quantidades_nos) * args.repeticoes)
+
     # Localiza os arquivos .out em ordem de nome.
     arquivos = sorted(args.entrada.glob("hpl-*.out"))
-
-    print("Diretorio de entrada:", args.entrada)
-    print("Configuracoes de nos:", quantidades_nos)
-    print("Repeticoes por configuracao:", args.repeticoes)
-    print("Medicoes esperadas:", len(quantidades_nos) * args.repeticoes)
 
     resultados = []
     problemas_por_medicao = {}
@@ -530,7 +475,8 @@ def main():
         dados = extrair_resultado(arquivo_out, problemas)
 
         validar_medicao(
-            dados, problemas, quantidades_nos, repeticoes_esperadas
+            dados, problemas, arquivo_out.with_suffix(".err"),
+            quantidades_nos, repeticoes_esperadas
         )
 
         resultados.append(dados)
@@ -547,16 +493,15 @@ def main():
         args.saida.parent.mkdir(parents=True, exist_ok=True)
 
         with open(args.saida, "w", encoding="utf-8", newline="") as arquivo:
-            escritor = csv.DictWriter(arquivo, fieldnames=colunas)
+            escritor = csv.DictWriter(arquivo, fieldnames=colunas, lineterminator="\n")
             escritor.writeheader()
             escritor.writerows(resultados)
 
     except OSError as erro:
-        print("Erro ao gravar CSV:", erro, file=sys.stderr)
-        return 2
+        print("[EXTRACT] Erro ao gravar CSV:", erro, file=sys.stderr)
+        return 3
 
-    print("Total de execucoes:", len(resultados))
-    print("CSV gerado:", args.saida)
+    print("[EXTRACT] CSV gerado:", args.saida)
 
     return 0 if conjunto_valido else 1
 

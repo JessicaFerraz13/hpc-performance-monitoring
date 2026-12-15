@@ -56,7 +56,7 @@ def ler_medicoes():
         leitor = csv.DictReader(arquivo)
         for linha in leitor:
             # Nao estabelecer um baseline a partir de dados invalidos.
-            if linha["medicao_valida"] != "SIM" or linha["baseline_valido"] != "SIM":
+            if linha["medicao_valida"] != "SIM" or linha["conjunto_valido"] != "SIM":
                 raise ValueError("Baseline ou medicao invalida: " + linha["job_id"])
 
             job_id = int(linha["job_id"])
