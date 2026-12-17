@@ -1,0 +1,4 @@
+quantidade_nos,processos_mpi,repeticoes,tempo_media,tempo_mediana,tempo_desvio_padrao,tempo_minimo,tempo_maximo,tempo_cv_pct,tempo_q1,tempo_q3,tempo_iqr,tempo_limite_inferior,tempo_limite_superior,gflops_media,gflops_mediana,gflops_desvio_padrao,gflops_minimo,gflops_maximo,gflops_cv_pct,gflops_q1,gflops_q3,gflops_iqr,gflops_limite_inferior,gflops_limite_superior,outliers_tempo,outliers_gflops,speedup,eficiencia_pct
+1,16,1,50.9,50.9,,50.9,50.9,,,,,,,460.89,460.89,,460.89,460.89,,,,,,,,,1.0,100.0
+2,32,1,26.77,26.77,,26.77,26.77,,,,,,,876.42,876.42,,876.42,876.42,,,,,,,,,1.9013821441912588,95.06910720956294
+3,48,1,19.14,19.14,,19.14,19.14,,,,,,,1225.8,1225.8,,1225.8,1225.8,,,,,,,,,2.6593521421107624,88.64507140369209

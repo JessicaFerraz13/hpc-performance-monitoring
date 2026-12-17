@@ -1,0 +1,21 @@
+[AUTOMATE] Iniciando rodada experimental.
+[AUTOMATE] Rodada: 20261217T112742Z-ompinax3
+[AUTOMATE] Pasta base: integration-tests
+[AUTOMATE] Data inicial: 2026-12-17T11:27:42Z
+[AUTOMATE] Diretorio de dados brutos: /home/jfrosario/hpc-performance-monitoring/data/raw/hpl/integration-tests/20261217T112742Z-ompinax3
+[AUTOMATE] Diretorio de dados processados: /home/jfrosario/hpc-performance-monitoring/data/processed/hpl/integration-tests/20261217T112742Z-ompinax3
+[AUTOMATE] Diretorio de graficos: /home/jfrosario/hpc-performance-monitoring/plots/hpl/integration-tests/20261217T112742Z-ompinax3
+[AUTOMATE] Configuracoes: [4]
+[AUTOMATE] Repeticoes por configuracao: 1
+[AUTOMATE] Medicoes planejadas: 1
+[AUTOMATE] Preparando: hpl-integration-tests-4n-r1
+[AUTOMATE] Estados dos nos: n001=down*, n002=idle, n003=idle, n004=idle
+[AUTOMATE] hpl-integration-tests-4n-r1 | OMITIDO | n001 (down*)
+[AUTOMATE] Medicoes planejadas: 1
+[AUTOMATE] Medicoes com sucesso: 0
+[AUTOMATE] Medicoes com falha: 0
+[AUTOMATE] Medicoes omitidas: 1
+[AUTOMATE] Medicoes sem resultado: 0
+[AUTOMATE] Nenhum arquivo HPL encontrado. Pos-processamento omitido.
+[AUTOMATE] Data final: 2026-12-17T11:27:42Z
+[AUTOMATE] Rodada concluida com pendencias.

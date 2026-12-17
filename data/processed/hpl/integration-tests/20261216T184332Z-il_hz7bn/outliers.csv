@@ -1,0 +1,2 @@
+job_id,quantidade_nos,repeticao,tempo_s,gflops,outlier_tempo,outlier_gflops
+1186,1,1,51.04,459.61,NAO_AVALIADO,NAO_AVALIADO

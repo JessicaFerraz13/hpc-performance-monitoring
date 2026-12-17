@@ -1,0 +1,75 @@
+[AUTOMATE] Iniciando rodada experimental.
+[AUTOMATE] Rodada: 20261217T112603Z-zqo2fue_
+[AUTOMATE] Pasta base: integration-tests
+[AUTOMATE] Data inicial: 2026-12-17T11:26:03Z
+[AUTOMATE] Diretorio de dados brutos: /home/jfrosario/hpc-performance-monitoring/data/raw/hpl/integration-tests/20261217T112603Z-zqo2fue_
+[AUTOMATE] Diretorio de dados processados: /home/jfrosario/hpc-performance-monitoring/data/processed/hpl/integration-tests/20261217T112603Z-zqo2fue_
+[AUTOMATE] Diretorio de graficos: /home/jfrosario/hpc-performance-monitoring/plots/hpl/integration-tests/20261217T112603Z-zqo2fue_
+[AUTOMATE] Configuracoes: [2, 3]
+[AUTOMATE] Repeticoes por configuracao: 1
+[AUTOMATE] Medicoes planejadas: 2
+[AUTOMATE] Preparando: hpl-integration-tests-2n-r1
+[AUTOMATE] Estados dos nos: n001=down*, n002=idle, n003=idle, n004=idle
+[AUTOMATE] hpl-integration-tests-2n-r1 | Nos: n002,n003 | MPI: 32
+[AUTOMATE] Submetendo job e aguardando conclusao.
+[AUTOMATE] hpl-integration-tests-2n-r1 | JobID: 1193 | SUCESSO | Retorno: 0
+[AUTOMATE] Preparando: hpl-integration-tests-3n-r1
+[AUTOMATE] Estados dos nos: n001=down*, n002=idle, n003=idle, n004=idle
+[AUTOMATE] hpl-integration-tests-3n-r1 | Nos: n002,n003,n004 | MPI: 48
+[AUTOMATE] Submetendo job e aguardando conclusao.
+[AUTOMATE] hpl-integration-tests-3n-r1 | JobID: 1194 | SUCESSO | Retorno: 0
+[AUTOMATE] Medicoes planejadas: 2
+[AUTOMATE] Medicoes com sucesso: 2
+[AUTOMATE] Medicoes com falha: 0
+[AUTOMATE] Medicoes omitidas: 0
+[AUTOMATE] Medicoes sem resultado: 0
+[AUTOMATE] Iniciando extract-hpl.py.
+[AUTOMATE] Saida de extract-hpl.py:
+[EXTRACT] Iniciando extracao
+[EXTRACT] Diretorio de entrada: /home/jfrosario/hpc-performance-monitoring/data/raw/hpl/integration-tests/20261217T112603Z-zqo2fue_
+[EXTRACT] Configuracoes de nos: [2, 3]
+[EXTRACT] Repeticoes: 1
+[EXTRACT] Medicoes esperadas: 2
+[EXTRACT] Medicoes encontradas: 2
+[EXTRACT] Medicoes validas: 2
+[EXTRACT] Medicoes invalidas: 0
+[EXTRACT] Medicoes com avisos: 0
+[EXTRACT] Conjunto completo: SIM
+[EXTRACT] Conjunto valido: SIM
+[EXTRACT] CSV gerado: /home/jfrosario/hpc-performance-monitoring/data/processed/hpl/integration-tests/20261217T112603Z-zqo2fue_/measurements.csv
+[AUTOMATE] Codigo de retorno de extract-hpl.py: 0
+[AUTOMATE] Arquivo gerado: /home/jfrosario/hpc-performance-monitoring/data/processed/hpl/integration-tests/20261217T112603Z-zqo2fue_/measurements.csv
+[AUTOMATE] Iniciando analyze-hpl.py.
+[AUTOMATE] Saida de analyze-hpl.py:
+[ANALYZE] Iniciando analise
+[ANALYZE] Arquivo de entrada: /home/jfrosario/hpc-performance-monitoring/data/processed/hpl/integration-tests/20261217T112603Z-zqo2fue_/measurements.csv
+[ANALYZE] Configuracoes de nos: [2, 3]
+[ANALYZE] Repeticoes esperadas: 1
+[ANALYZE] 2 no(s): 1/1 medicoes validas
+[ANALYZE] 3 no(s): 1/1 medicoes validas
+[ANALYZE] Sem referencia de 1 no: speed-up e eficiencia nao calculados.
+[ANALYZE] 2 no(s) | 1 repeticoes | 27.3800 s | 856.7500 GFLOPS | Outliers T/G: NAO_AVALIADO
+[ANALYZE] 3 no(s) | 1 repeticoes | 19.1300 s | 1226.4000 GFLOPS | Outliers T/G: NAO_AVALIADO
+[ANALYZE] CSV de estatisticas: /home/jfrosario/hpc-performance-monitoring/data/processed/hpl/integration-tests/20261217T112603Z-zqo2fue_/statistics.csv
+[ANALYZE] CSV de outliers: /home/jfrosario/hpc-performance-monitoring/data/processed/hpl/integration-tests/20261217T112603Z-zqo2fue_/outliers.csv
+[ANALYZE] Analise concluida.
+[AUTOMATE] Codigo de retorno de analyze-hpl.py: 0
+[AUTOMATE] Arquivo gerado: /home/jfrosario/hpc-performance-monitoring/data/processed/hpl/integration-tests/20261217T112603Z-zqo2fue_/statistics.csv
+[AUTOMATE] Arquivo gerado: /home/jfrosario/hpc-performance-monitoring/data/processed/hpl/integration-tests/20261217T112603Z-zqo2fue_/outliers.csv
+[AUTOMATE] Iniciando plot-hpl.py.
+[AUTOMATE] Saida de plot-hpl.py:
+[PLOT] Iniciando geracao dos graficos
+[PLOT] Arquivo de entrada: /home/jfrosario/hpc-performance-monitoring/data/processed/hpl/integration-tests/20261217T112603Z-zqo2fue_/statistics.csv
+[PLOT] Configuracoes disponiveis: [2, 3]
+[PLOT] Grafico gerado: /home/jfrosario/hpc-performance-monitoring/plots/hpl/integration-tests/20261217T112603Z-zqo2fue_/time.png
+[PLOT] Grafico gerado: /home/jfrosario/hpc-performance-monitoring/plots/hpl/integration-tests/20261217T112603Z-zqo2fue_/gflops.png
+[PLOT] Speed-up indisponivel. Grafico omitido.
+[PLOT] Eficiencia indisponivel. Grafico omitido.
+[PLOT] Graficos gerados: 2/4
+[PLOT] Geracao concluida.
+[AUTOMATE] Codigo de retorno de plot-hpl.py: 0
+[AUTOMATE] Arquivo gerado: /home/jfrosario/hpc-performance-monitoring/plots/hpl/integration-tests/20261217T112603Z-zqo2fue_/gflops.png
+[AUTOMATE] Arquivo gerado: /home/jfrosario/hpc-performance-monitoring/plots/hpl/integration-tests/20261217T112603Z-zqo2fue_/time.png
+[AUTOMATE] Pos-processamento concluido.
+[AUTOMATE] Data final: 2026-12-17T11:27:29Z
+[AUTOMATE] Rodada concluida com sucesso.

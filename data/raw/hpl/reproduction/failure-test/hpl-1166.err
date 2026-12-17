@@ -1,3 +1,0 @@
-mpirun: Error: unknown option "--hpl-invalid-option-test"
-Type 'mpirun --help' for usage.
-Erro: mpirun terminou com codigo 1.
