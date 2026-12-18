@@ -196,7 +196,7 @@ O exemplo solicita recursos no nó `n002` e pode permanecer na fila até que est
 
 `sbatch` submete um script para execução não interativa. Exemplo mínimo de teste, a ser salvo como `teste-slurm.sh` em um diretório de trabalho do usuário:
 
-```text
+```bash
 #!/bin/bash
 #SBATCH --job-name=teste-slurm
 #SBATCH --partition=all
