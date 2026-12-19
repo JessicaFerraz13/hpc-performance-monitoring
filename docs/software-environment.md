@@ -270,7 +270,7 @@ A verificação confirmou a vinculação do executável `xhpl` às bibliotecas `
 
 A validação funcional do *benchmark* foi realizada posteriormente nos nós computacionais.
 
-Os procedimentos de configuração e execução inicial do HPL estão descritos em [HPL: configuração e execução preliminar](hpl-inicial.md).
+Os procedimentos de configuração e execução inicial do HPL estão descritos em [HPL: configuração e execução preliminar](hpl-preliminary.md).
 
 **Desativar o ambiente:**
 
