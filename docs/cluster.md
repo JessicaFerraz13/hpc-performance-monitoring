@@ -1,12 +1,14 @@
 # Ambiente computacional — cluster Tuco-Tuco
 
-Este documento descreve a arquitetura do cluster Tuco-Tuco, do Centro de Ciências Computacionais (C3) da Universidade Federal do Rio Grande - FURG, os procedimentos básicos de acesso e utilização do Slurm e as particularidades do ambiente relevantes para o projeto `hpc-performance-monitoring`.
+Este documento descreve a arquitetura do *cluster* Tuco-Tuco, do Centro de Ciências Computacionais (C3) da Universidade Federal do Rio Grande - FURG, os procedimentos básicos de acesso e utilização do Slurm e as particularidades do ambiente relevantes para o projeto `hpc-performance-monitoring`.
 
-As características apresentadas correspondem ao ambiente observado durante os experimentos de novembro e dezembro de 2026. Os estados dos nós e as configurações do sistema podem mudar; devem ser consultados antes de novas execuções.
+As características apresentadas correspondem ao ambiente observado durante o desenvolvimento do projeto. Os estados dos nós e as configurações do sistema podem mudar, devendo ser consultados antes de novas execuções.
 
-## Arquitetura do cluster
+As ferramentas, os compiladores, as bibliotecas e os ambientes de software utilizados no projeto estão descritos em [Ambiente de software](software-environment.md).
 
-O cluster possui um nó de acesso (`c3cluster`) e quatro nós de cálculo (`n001`, `n002`, `n003` e `n004`). O nó de acesso é utilizado para gerenciamento de arquivos, preparação do ambiente de software, submissão de tarefas e processamento dos resultados. Os benchmarks devem ser executados nos nós de cálculo, mediante alocação de recursos pelo Slurm.
+## Arquitetura do *cluster*
+
+O *cluster* possui um nó de acesso (`c3cluster`) e quatro nós de cálculo (`n001`, `n002`, `n003` e `n004`). O nó de acesso é utilizado para gerenciamento de arquivos, preparação do ambiente de software, submissão de tarefas e processamento dos resultados. Os *benchmarks* devem ser executados nos nós de cálculo, mediante alocação de recursos pelo Slurm.
 
 <p align="center">
   <img src="images/cluster-architecture.png"
@@ -23,8 +25,8 @@ Representação funcional simplificada; não descreve a topologia física das re
 | Processador         | Intel Xeon E5-2640 v3                                              |
 | Arquitetura         | x86-64                                                             |
 | Frequência nominal | 2,60 GHz                                                           |
-| Sockets             | 2                                                                  |
-| Núcleos físicos   | 8 por socket; 16 por nó                                           |
+| *Sockets*             | 2                                                                  |
+| Núcleos físicos   | 8 por *socket*; 16 por nó                                           |
 | CPUs lógicas       | 32 por nó                                                         |
 | Domínios NUMA      | 2                                                                  |
 | Memória RAM        | 64 GB documentados; aproximadamente 62 GiB reconhecidos pelo Linux |
@@ -32,9 +34,9 @@ Representação funcional simplificada; não descreve a topologia física das re
 | Kernel              | `3.10.0-514.el7.x86_64`                                          |
 | Interfaces de rede  | Ethernet e InfiniBand                                              |
 
-A caracterização do hardware e do sistema operacional confirmou a homogeneidade das configurações dos nós `n002`, `n003` e `n004` quanto às características apresentadas. O nó `n001` não pôde ser examinado devido à sua indisponibilidade.
+A caracterização do hardware e do sistema operacional confirmou a homogeneidade das configurações dos nós `n002`, `n003` e `n004` quanto às características apresentadas. Segundo a documentação do *cluster*, o nó `n001` possui a mesma configuração de hardware, embora não tenha sido possível verificar suas características diretamente devido à sua indisponibilidade.
 
-Os 32 processadores lógicos de cada nó correspondem a 16 núcleos físicos com duas threads de hardware por núcleo (SMT). A distribuição dos núcleos entre sockets e domínios NUMA é relevante para a afinidade dos processos e o desempenho do acesso à memória.
+Os 32 processadores lógicos de cada nó correspondem a 16 núcleos físicos com duas *threads* de hardware por núcleo (SMT). A distribuição dos núcleos entre *sockets* e domínios NUMA é relevante para a afinidade dos processos e o desempenho do acesso à memória.
 
 ### Redes de interconexão
 
@@ -56,17 +58,17 @@ A infraestrutura InfiniBand disponibiliza tanto comunicação IP sobre InfiniBan
 
 As taxas apresentadas correspondem às velocidades nominais dos enlaces, não à largura de banda efetivamente obtida pelas aplicações.
 
+A caracterização das redes foi realizada nos nós computacionais disponíveis. O nó `n001` não pôde ser examinado por se encontrar indisponível no momento da caracterização.
+
 #### Transporte utilizado nos experimentos
 
-O Open MPI 4.1.8 instalado originalmente por meio do Spack foi configurado com a opção `fabrics=auto`, sem a inclusão explícita do suporte ao UCX. A instalação resultante não disponibilizou componentes de transporte nativo InfiniBand, razão pela qual a comunicação MPI entre os nós nos experimentos de baseline foi realizada utilizando TCP sobre IPoIB, por meio da interface `ib0`.
+O Open MPI 4.1.8 instalado por meio do Spack foi configurado com a opção `fabrics=auto`, sem a inclusão explícita do suporte ao UCX. A instalação resultante não disponibilizou componentes de transporte nativo InfiniBand, razão pela qual a comunicação MPI entre os nós nos experimentos de referência do HPL e nos experimentos preliminares do OSU foi realizada utilizando TCP sobre IPoIB, por meio da interface `ib0`.
 
-Optou-se por preservar o ambiente de software originalmente validado, mantendo a consistência das condições experimentais e a comparabilidade das medições com o baseline estabelecido.
+Optou-se por preservar o ambiente de software validado, mantendo a consistência das condições experimentais e a comparabilidade das medições com o *baseline* estabelecido.
 
 Posteriormente, foi configurado um ambiente independente com suporte ao UCX, no qual foram realizadas avaliações preliminares de desempenho utilizando transporte nativo InfiniBand. A incorporação desse suporte ao ambiente de software do projeto constitui uma possibilidade de trabalho futuro.
 
-Consulte [HPL multinode e baseline](hpl-multinode-baseline.md) para conhecer as condições experimentais adotadas e os resultados da comparação preliminar entre IPoIB e transporte nativo InfiniBand.
-
-A caracterização das redes foi realizada em 18 de dezembro de 2026. O nó `n001` não pôde ser examinado devido à sua indisponibilidade.
+Consulte [HPL multinode e baseline](hpl-multinode-baseline.md) e [OSU: configuração e execução preliminar](osu-inicial.md) para conhecer as condições experimentais adotadas e os resultados das comparações preliminares entre IPoIB e transporte nativo InfiniBand.
 
 ### Armazenamento compartilhado
 
@@ -76,7 +78,7 @@ Isso permite acessar os executáveis, as configurações e os resultados experim
 
 ## Acesso ao ambiente
 
-O acesso requer uma conta autorizada no cluster, o perfil VPN fornecido pelo C3 e um cliente SSH. O fluxo utilizado no projeto foi:
+O acesso requer uma conta autorizada no *cluster*, o perfil VPN fornecido pelo C3 e um cliente SSH. O fluxo utilizado no projeto foi:
 
 ```flow
 Computador local → VPN institucional → rede interna → SSH → c3cluster
@@ -109,9 +111,9 @@ Após a conexão SSH, os comandos apresentados nesta documentação são executa
 
 ### Transferência de arquivos
 
-O SCP permite copiar arquivos entre o computador local e o cluster; o rsync permite sincronizar diretórios de maneira incremental. Os exemplos a seguir devem ser executados no computador local, considerando o alias SSH configurado anteriormente e as ferramentas instaladas.
+O SCP permite copiar arquivos entre o computador local e o *cluster*; o rsync permite sincronizar diretórios de maneira incremental. Os exemplos a seguir devem ser executados no computador local, considerando o alias SSH configurado anteriormente e as ferramentas instaladas.
 
-**Enviar um arquivo local para o cluster:**
+**Enviar um arquivo local para o *cluster*:**
 
 ```bash
 scp arquivo.txt tuco-tuco:~/
@@ -123,17 +125,19 @@ scp arquivo.txt tuco-tuco:~/
 scp -r tuco-tuco:~/hpc-performance-monitoring/plots ./plots-cluster
 ```
 
-**Simular uma sincronização dos resultados antes de efetivá-la:**
+**Simular a sincronização do diretório do projeto com uma cópia local:**
 
 ```bash
-rsync -av --dry-run tuco-tuco:~/hpc-performance-monitoring/plots/ ./plots-cluster/
+rsync -avh --dry-run --exclude=".spack-env/" --exclude=".git/" tuco-tuco:~/hpc-performance-monitoring/ ./hpc-performance-monitoring/
 ```
 
-A opção `--dry-run` deve ser removida somente após a conferência da operação simulada. No Windows, o rsync precisa estar disponível no ambiente local. Deve-se evitar sincronizações que sobrescrevam ou removam dados experimentais inadvertidamente.
+A sincronização incremental permite manter uma cópia local atualizada do projeto, transferindo apenas arquivos novos ou modificados. Os diretórios internos gerados pelo Spack e os metadados do Git são excluídos da transferência.
+
+A opção `--dry-run` deve ser removida somente após a conferência da operação simulada. No Windows, o rsync precisa estar disponível no ambiente local. Antes da sincronização, deve-se verificar se existem alterações locais ainda não enviadas ao *cluster*, evitando sua sobrescrita inadvertida.
 
 ## Gerenciamento de recursos com Slurm
 
-O Slurm gerencia as solicitações de recursos, o escalonamento e a execução das tarefas nos nós de cálculo. Um job submetido ao escalonador recebe um identificador (JobID) e pode permanecer na fila até que os recursos solicitados estejam disponíveis.
+O Slurm gerencia as solicitações de recursos, o escalonamento e a execução das tarefas nos nós de cálculo. Um *job* submetido ao escalonador recebe um identificador (JobID) e pode permanecer na fila até que os recursos solicitados estejam disponíveis.
 
 ### Configuração observada
 
@@ -144,7 +148,7 @@ O Slurm gerencia as solicitações de recursos, o escalonamento e a execução d
 | Partição padrão                 | `all`                                |
 | Nós da partição                 | `n001`, `n002`, `n003`, `n004` |
 | Seleção de recursos              | `select/linear`                      |
-| Compartilhamento normal entre jobs | `OverSubscribe=NO`                   |
+| Compartilhamento normal entre *jobs* | `OverSubscribe=NO`                   |
 | Contabilidade persistente          | Não habilitada                        |
 
 ### Consulta e acompanhamento
@@ -158,7 +162,7 @@ sinfo -N -h -p all -o "%N %T"
 sinfo -R
 ```
 
-**Consultar os jobs do usuário:**
+**Consultar os *jobs* do usuário:**
 
 ```bash
 squeue -u "$USER"
@@ -178,7 +182,7 @@ scontrol show node n002
 | `down` / `drain`      | Indisponível para novas alocações nas condições usuais |
 | Sufixo `*`              | Nó sem resposta ao controlador                             |
 
-Esses estados descrevem os nós, não as tarefas. A disponibilidade imediata não é requisito para submeter um job: recursos temporariamente ocupados podem ser liberados posteriormente, conforme as regras do escalonador.
+Esses estados descrevem os nós, não as tarefas. A disponibilidade imediata não é requisito para submeter um *job*: recursos temporariamente ocupados podem ser liberados posteriormente, conforme as regras do escalonador.
 
 ### Consultas ao hardware
 
@@ -192,7 +196,7 @@ srun --mpi=none --partition=all --nodes=1 --ntasks=1 \
 
 O exemplo solicita recursos no nó `n002` e pode permanecer na fila até que estejam disponíveis. A opção `--mpi=none` é utilizada porque a consulta às informações do sistema não requer a inicialização de uma aplicação MPI.
 
-### Submissão e cancelamento de jobs
+### Submissão e cancelamento de *jobs*
 
 `sbatch` submete um script para execução não interativa. Exemplo mínimo de teste, a ser salvo como `teste-slurm.sh` em um diretório de trabalho do usuário:
 
@@ -214,14 +218,14 @@ sbatch teste-slurm.sh
 squeue -u "$USER"
 ```
 
-O `%j` é substituído pelo JobID, permitindo identificar os registros de cada job. Para consultar ou cancelar um job próprio, utilizar o identificador retornado na submissão (substituir `1234` pelo JobID correto):
+O `%j` é substituído pelo JobID, permitindo identificar os registros de cada *job*. Para consultar ou cancelar um *job* próprio, utilizar o identificador retornado na submissão (substituir `1234` pelo JobID correto):
 
 ```bash
 scontrol show job 1234
 scancel 1234
 ```
 
-O limite de tempo solicitado ao Slurm refere-se ao período de execução do job, não à espera na fila nem necessariamente ao tempo de resolução medido pelo benchmark. Os scripts específicos do projeto definem os recursos, a afinidade e os parâmetros adequados a cada experimento.
+O limite de tempo solicitado ao Slurm refere-se ao período de execução do *job*, não à espera na fila nem necessariamente ao tempo de resolução medido pelo *benchmark*. Os scripts específicos do projeto definem os recursos, a afinidade e os parâmetros adequados a cada experimento.
 
 ## Particularidades e limitações do ambiente
 
@@ -229,9 +233,9 @@ O limite de tempo solicitado ao Slurm refere-se ao período de execução do job
 
 Durante a caracterização, o Slurm registrava apenas duas CPUs (`CPUTot=2`) e 1 MiB de memória (`RealMemory=1`) por nó, apesar de os nós examinados possuírem 16 núcleos físicos e aproximadamente 62 GiB de RAM reconhecidos pelo Linux. Solicitações convencionais de mais de duas tarefas por nó foram recusadas. Consultas à afinidade e aos mecanismos de controle de recursos indicaram que os processos examinados não estavam efetivamente limitados a esses valores.
 
-A estratégia adotada para o HPL utiliza `--overcommit` na submissão ao Slurm, alocação exclusiva dos nós e lançamento pelo Open MPI com um rank vinculado a cada núcleo físico. A opção flexibiliza a contabilização das tarefas pelo escalonador; ela não cria recursos físicos nem autoriza o uso de nós fora da alocação. O Open MPI é utilizado sem oversubscription, e a distribuição efetiva dos processos é verificada pelos registros de afinidade.
+A estratégia adotada para o HPL utiliza `--overcommit` na submissão ao Slurm, alocação exclusiva dos nós e lançamento pelo Open MPI com um *rank* vinculado a cada núcleo físico. A opção flexibiliza a contabilização das tarefas pelo escalonador; ela não cria recursos físicos nem autoriza o uso de nós fora da alocação. O Open MPI é utilizado sem *oversubscription*, e a distribuição efetiva dos processos é verificada pelos registros de afinidade.
 
-Esse procedimento foi validado na configuração observada e não deve ser aplicado indiscriminadamente a outros clusters. Se o cadastro dos recursos ou a política de utilização mudar, o procedimento de alocação deverá ser reavaliado.
+Esse procedimento foi validado na configuração observada e não deve ser aplicado indiscriminadamente a outros *clusters*. Se o cadastro dos recursos ou a política de utilização mudar, o procedimento de alocação deverá ser reavaliado.
 
 ### Integração MPI–Slurm
 
@@ -241,20 +245,16 @@ A configuração padrão do Slurm indicava `MpiDefault=pmix`, mas o plugin PMIx 
 srun --mpi=list
 ```
 
-Para consultas simples, utilizou-se `srun --mpi=none`. Para o HPL, os processos MPI são iniciados por `mpirun` dentro da alocação do Slurm, utilizando a integração disponível no Open MPI instalado. Essa estratégia não exige a alteração da configuração administrativa do escalonador.
+Para consultas simples, utilizou-se `srun --mpi=none`. Nos experimentos do HPL e do OSU, os processos MPI foram iniciados por meio do `mpirun`, dentro das alocações de recursos realizadas pelo Slurm, utilizando a integração disponível na instalação do Open MPI. Essa estratégia não exige a alteração da configuração administrativa do escalonador.
 
-### Histórico de jobs
+### Histórico de *jobs*
 
-A contabilidade persistente estava desabilitada (`AccountingStorageType=accounting_storage/none`). Portanto, o comando `sacct` não disponibilizava um histórico permanente dos jobs. O `scontrol show job` permite consultar jobs recentes enquanto seus registros permanecem disponíveis no controlador.
+A contabilidade persistente estava desabilitada (`AccountingStorageType=accounting_storage/none`). Portanto, o comando `sacct` não disponibilizava um histórico permanente dos *jobs*. O `scontrol show job` permite consultar *jobs* recentes enquanto seus registros permanecem disponíveis no controlador.
 
 Por esse motivo, o projeto preserva os JobIDs, metadados, saídas e mensagens de diagnóstico em arquivos próprios. O histórico experimental não depende exclusivamente dos registros do Slurm.
-
-### Disponibilidade dos nós
-
-Em 18 de dezembro de 2026, os nós `n002`, `n003` e `n004` estavam disponíveis, enquanto `n001` permanecia indisponível. Recomenda-se consultar o estado dos nós antes da submissão de jobs, pois a disponibilidade dos recursos pode variar ao longo do tempo.
 
 ## Cuidados de utilização
 
 - Executar aplicações computacionalmente intensivas somente nos nós de cálculo alocados pelo Slurm.
-- Utilizar o nó de acesso para submissão de jobs, preparação do ambiente e processamento leve de resultados.
-- Respeitar as políticas de utilização e as orientações administrativas do cluster.
+- Utilizar o nó de acesso para submissão de *jobs*, preparação do ambiente e processamento leve de resultados.
+- Respeitar as políticas de utilização e as orientações administrativas do *cluster*.
