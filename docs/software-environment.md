@@ -381,7 +381,7 @@ OSU_DIR=$(spack location -i osu-micro-benchmarks)
 echo "$OSU_DIR"
 ```
 
-**Definir o diretório dos benchmarks ponto a ponto:**
+**Definir o diretório dos *benchmarks* ponto a ponto:**
 
 ```bash
 OSU_BIN="$OSU_DIR/libexec/osu-micro-benchmarks/mpi/pt2pt"
