@@ -28,7 +28,7 @@ O HPL avalia o desempenho computacional por meio da resolução de um sistema de
 
 O *benchmark* foi utilizado para avaliar o tempo de execução, o desempenho em operações de ponto flutuante e a escalabilidade obtida com o aumento da quantidade de nós computacionais.
 
-Os procedimentos consolidados de configuração e execução do HPL estão descritos em [HPL multinode e baseline](hpl-multinode-baseline.md).
+Os procedimentos consolidados de configuração e execução do HPL estão descritos em [HPL — Estabelecimento da referência de desempenho](hpl-baseline.md).
 
 ### OSU Micro-Benchmarks
 
@@ -36,7 +36,7 @@ O OSU Micro-Benchmarks reúne testes destinados à avaliação do desempenho da 
 
 Diferentemente do HPL, que combina operações computacionais e comunicação entre processos, esses testes permitem avaliar características específicas da comunicação MPI em função do tamanho das mensagens.
 
-Os procedimentos experimentais do OSU ainda não foram consolidados. Os testes realizados, os procedimentos de execução e os resultados preliminares estão descritos em [OSU: configuração e execução preliminar](osu-inicial.md).
+Os procedimentos experimentais do OSU ainda não foram consolidados. Os testes realizados, os procedimentos de execução e os resultados preliminares estão descritos em [OSU — Configuração e execução preliminar](osu-preliminary.md).
 
 ## Configuração dos recursos computacionais
 
@@ -117,7 +117,7 @@ O tamanho do problema (`N`) e o tamanho dos blocos (`NB`) foram mantidos constan
 
 Essa metodologia permite avaliar a redução do tempo de execução e o ganho de desempenho obtido com a ampliação dos recursos. O aumento da quantidade de processos não implica necessariamente um ganho proporcional de desempenho, devido aos custos de comunicação, sincronização e distribuição do trabalho.
 
-As configurações selecionadas e os resultados da avaliação de escalabilidade estão descritos em [HPL multinode e baseline](hpl-multinode-baseline.md).
+As configurações selecionadas e os resultados da avaliação de escalabilidade estão descritos em [HPL — Estabelecimento da referência de desempenho](hpl-baseline.md).
 
 ### Repetições e ordem de execução
 
@@ -125,7 +125,7 @@ Neste projeto, denomina-se rodada experimental o conjunto planejado de execuçõ
 
 Na construção do *baseline*, foram realizadas cinco repetições para cada quantidade de nós disponível, totalizando 15 execuções. A ordem das configurações foi alternada entre os ciclos de repetição para reduzir a influência de uma ordem fixa sobre os resultados.
 
-A automação desenvolvida permite solicitar novas rodadas com diferentes quantidades de nós e repetições. Nessa rotina, as execuções são realizadas sequencialmente, seguindo a ordem definida pelo script de automação.
+A automação desenvolvida posteriormente permite solicitar novas rodadas com diferentes quantidades de nós e repetições. Nessa rotina, as execuções são realizadas sequencialmente, seguindo a ordem definida pelo script de automação.
 
 Os experimentos do OSU tiveram caráter preliminar. Ainda não foi estabelecido um procedimento de repetições independentes e consolidação estatística dos resultados, como o desenvolvido para o HPL.
 
@@ -139,7 +139,7 @@ Para a análise, foram utilizados os valores informados pelo próprio *benchmark
 
 Mantido o tamanho do problema, menores tempos de execução e maiores valores de GFLOPS indicam maior desempenho nas condições avaliadas.
 
-### Speed-up e eficiência paralela
+### *Speed-up* e eficiência paralela
 
 O *speed-up* representa o ganho de velocidade obtido com o aumento da quantidade de recursos computacionais. Foi calculado utilizando os tempos médios das medições válidas de cada configuração:
 
@@ -190,7 +190,7 @@ A validade de cada medição é distinguida da completude do conjunto experiment
 
 As medições inválidas não são utilizadas no cálculo das estatísticas. Quando existem medições válidas, é possível produzir uma análise parcial, identificando as configurações e repetições efetivamente disponíveis.
 
-Os critérios implementados nos scripts estão descritos em [Automação dos experimentos HPL](hpl-automation.md).
+Os critérios implementados nos scripts estão descritos em [HPL — Automação dos experimentos](hpl-automation.md).
 
 ## Tratamento e análise dos resultados
 
@@ -218,6 +218,8 @@ $$
 IQR = Q_3 - Q_1
 $$
 
+Os quartis são calculados utilizando o método inclusivo, com interpolação linear.
+
 Os limites utilizados para sinalizar possíveis valores atípicos são:
 
 $$
@@ -243,7 +245,7 @@ Foram definidos quatro gráficos para a avaliação de desempenho e escalabilida
 
 Os gráficos de *speed-up* e eficiência são gerados somente quando existe uma referência válida de um nó na rodada analisada.
 
-Os dados brutos, as medições extraídas, as estatísticas e os gráficos são mantidos separadamente, permitindo consultar os resultados e reproduzir as etapas de processamento. Os procedimentos implementados estão descritos em [Automação dos experimentos HPL](hpl-automation.md).
+Os dados brutos, as medições extraídas, as estatísticas e os gráficos são mantidos separadamente, permitindo consultar os resultados e reproduzir as etapas de processamento. Os procedimentos implementados estão descritos em [HPL — Automação dos experimentos](hpl-automation.md).
 
 ## Estabelecimento do *baseline*
 
@@ -253,7 +255,7 @@ Foi estabelecido um *baseline* inicial para o HPL, utilizando as configurações
 
 A comparação com o *baseline* deve considerar as configurações de hardware e software, os parâmetros experimentais e a variabilidade das medições de referência. Alterações relevantes nessas condições podem exigir o estabelecimento de uma nova referência.
 
-Os resultados e as condições específicas da referência estão descritos em [HPL multinode e baseline](hpl-multinode-baseline.md).
+Os resultados e as condições específicas da referência estão descritos em [HPL — Estabelecimento da referência de desempenho](hpl-baseline.md).
 
 Os experimentos preliminares do OSU não constituem, nesta etapa, um *baseline* consolidado de comunicação MPI.
 

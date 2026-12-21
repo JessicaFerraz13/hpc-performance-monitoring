@@ -30,7 +30,7 @@ O [Spack](https://spack.io/) é um gerenciador de pacotes voltado à instalaçã
 
 ### Instalação e configuração
 
-O Spack foi instalado no diretório pessoal do usuário (`~/spack`), sem necessidade de privilégios administrativos ou alterações nos pacotes do sistema.
+O Spack foi instalado no diretório pessoal do usuário (`~/spack/`), sem necessidade de privilégios administrativos ou alterações nos pacotes do sistema.
 
 Como o diretório `/home` é compartilhado entre os nós do *cluster*, os softwares instalados pelo Spack podem ser acessados tanto pelo nó de acesso quanto pelos nós computacionais.
 
@@ -88,7 +88,7 @@ A tabela a seguir apresenta exemplos de sintaxe utilizados na configuração dos
 | `~openmp`            | Desabilitar uma variante          |
 | `threads=none`       | Definir o valor de uma variante   |
 | `^openmpi@4.1.8`     | Especificar uma dependência       |
-| `^/usptl2x`          | Selecionar uma dependência por hash |
+| `^/usptl2x`          | Selecionar uma dependência por *hash* |
 | `target=x86_64_v3`   | Definir o alvo de compilação      |
 
 O processo de resolução dessas especificações é denominado concretização. O Spack utiliza o resolvedor Clingo para determinar uma configuração compatível entre os pacotes e suas dependências.
@@ -111,13 +111,13 @@ benchmarks/
 
 | Ambiente        | Finalidade                       |
 | --------------- | -------------------------------- |
-| `spack-env`     | Instalação e execução do HPL     |
-| `spack-env-osu` | Instalação e execução do OSU     |
+| `spack-env/`     | Instalação e execução do HPL     |
+| `spack-env-osu/` | Instalação e execução do OSU     |
 
 Cada ambiente é definido por dois arquivos principais:
 
 - `spack.yaml`: registra os pacotes solicitados, as versões, as variantes e as restrições de configuração.
-- `spack.lock`: registra as especificações concretizadas, incluindo versões, compiladores, arquitetura, dependências e hashes.
+- `spack.lock`: registra as especificações concretizadas, incluindo versões, compiladores, arquitetura, dependências e *hashes*.
 
 Ambos os arquivos são versionados no repositório do projeto.
 
@@ -135,7 +135,7 @@ Embora possuam especificações e ativações independentes, os ambientes podem 
 | `spack env status`      | Consultar o ambiente ativo          |
 | `spack find`            | Listar os pacotes instalados        |
 | `spack find -d`         | Exibir a árvore de dependências     |
-| `spack find -lv`        | Exibir hashes e configurações dos pacotes |
+| `spack find -lv`        | Exibir *hashes* e configurações dos pacotes |
 | `spack location -i hpl` | Localizar o diretório de instalação |
 | `spack add`             | Adicionar uma especificação ao ambiente |
 | `spack concretize`      | Resolver as dependências do ambiente |
@@ -146,13 +146,13 @@ A desativação de um ambiente não remove os pacotes instalados.
 
 ## Ambiente HPL
 
-O ambiente de software destinado ao High Performance Linpack (HPL) está localizado em `benchmarks/spack-env`.
+O ambiente de software destinado ao High Performance Linpack (HPL) está localizado em `benchmarks/spack-env/`.
 
 ### Configuração e dependências
 
 O HPL foi instalado utilizando o GCC 12.1.0, o Open MPI para comunicação entre processos paralelos e o OpenBLAS para as operações de álgebra linear.
 
-| Componente  | Versão | Hash Spack | Finalidade                         |
+| Componente  | Versão | *Hash* Spack | Finalidade                         |
 | ----------- | ------ | ---------- | ---------------------------------- |
 | HPL         | 2.3    | `ed2d6ql`  | *Benchmark* computacional            |
 | Open MPI    | 4.1.8  | `usptl2x`  | Comunicação entre processos MPI    |
@@ -209,8 +209,8 @@ A concretização definiu as versões e configurações das dependências, regis
 
 A configuração está preservada nos seguintes arquivos:
 
-- [spack.yaml](../benchmarks/spack-env/spack.yaml)
-- [spack.lock](../benchmarks/spack-env/spack.lock)
+- [`spack.yaml`](../benchmarks/spack-env/spack.yaml)
+- [`spack.lock`](../benchmarks/spack-env/spack.lock)
 
 ### Ativação do ambiente e localização dos executáveis
 
@@ -270,7 +270,7 @@ A verificação confirmou a vinculação do executável `xhpl` às bibliotecas `
 
 A validação funcional do *benchmark* foi realizada posteriormente nos nós computacionais.
 
-Os procedimentos de configuração e execução inicial do HPL estão descritos em [HPL: configuração e execução preliminar](hpl-preliminary.md).
+Os procedimentos de configuração e execução inicial do HPL estão descritos em [HPL — Configuração e execução preliminar](hpl-preliminary.md).
 
 **Desativar o ambiente:**
 
@@ -280,13 +280,13 @@ spack env deactivate
 
 ## Ambiente OSU Micro-Benchmarks
 
-O ambiente de software destinado ao OSU Micro-Benchmarks está localizado em `benchmarks/spack-env-osu`.
+O ambiente de software destinado ao OSU Micro-Benchmarks está localizado em `benchmarks/spack-env-osu/`.
 
 ### Configuração e dependências
 
 O OSU Micro-Benchmarks foi instalado em um ambiente separado, reutilizando a instalação do Open MPI previamente configurada para o HPL. Essa organização permite gerenciar os *benchmarks* de forma independente, mantendo uma implementação MPI comum aos experimentos.
 
-| Componente           | Versão | Hash Spack | Finalidade                        |
+| Componente           | Versão | *Hash* Spack | Finalidade                        |
 | -------------------- | ------ | ---------- | --------------------------------- |
 | OSU Micro-Benchmarks | 7.5.3  | `qi2ujvs`  | *Benchmarks* de comunicação MPI    |
 | Open MPI             | 4.1.8  | `usptl2x`  | Comunicação entre processos MPI   |
@@ -330,7 +330,7 @@ spack add "osu-micro-benchmarks@=7.5.3~cuda~graphing~papi~rocm \
     ^/usptl2xdzgktn2srvgwsoq2d3ivoqkv2"
 ```
 
-O hash completo identifica a configuração concretizada do Open MPI utilizada pelo HPL, evitando a seleção de uma implementação MPI diferente.
+O *hash* completo identifica a configuração concretizada do Open MPI utilizada pelo HPL, garantindo a seleção da mesma instalação como dependência do ambiente OSU.
 
 No arquivo `spack.yaml`, foi habilitada a opção `reuse: true`, permitindo que o concretizador reutilize configurações compatíveis já disponíveis.
 
@@ -346,8 +346,8 @@ A concretização definiu as versões e configurações das dependências, regis
 
 A configuração está preservada nos seguintes arquivos:
 
-- [spack.yaml](../benchmarks/spack-env-osu/spack.yaml)
-- [spack.lock](../benchmarks/spack-env-osu/spack.lock)
+- [`spack.yaml`](../benchmarks/spack-env-osu/spack.yaml)
+- [`spack.lock`](../benchmarks/spack-env-osu/spack.lock)
 
 ### Ativação do ambiente e localização dos executáveis
 
@@ -371,7 +371,7 @@ spack env status
 spack find -lv
 ```
 
-Diferentemente do HPL, os executáveis do OSU utilizados no projeto estão armazenados em um subdiretório `libexec` da instalação do pacote.
+Diferentemente do HPL, os executáveis do OSU utilizados no projeto estão armazenados em um subdiretório `libexec/` da instalação do pacote.
 
 **Localizar o diretório de instalação:**
 
@@ -412,11 +412,11 @@ ldd "$OSU_BIN/osu_latency"
 ldd "$OSU_BIN/osu_bw"
 ```
 
-A verificação confirmou que ambos os executáveis estão vinculados à biblioteca `libmpi.so.40` da mesma instalação do Open MPI 4.1.8 utilizada pelo HPL, identificada pelo hash `usptl2x`.
+A verificação confirmou que ambos os executáveis estão vinculados à biblioteca `libmpi.so.40` da mesma instalação do Open MPI 4.1.8 utilizada pelo HPL, identificada pelo *hash* `usptl2x`.
 
 Não foram identificadas dependências dinâmicas não localizadas.
 
-A validação funcional dos *benchmarks* foi realizada nos nós computacionais. Os procedimentos de execução e os resultados experimentais estão descritos em [OSU: configuração e execução preliminar](osu-inicial.md).
+A validação funcional dos *benchmarks* foi realizada nos nós computacionais. Os procedimentos de execução e os resultados experimentais estão descritos em [OSU — Configuração e execução preliminar](osu-preliminary.md).
 
 **Desativar o ambiente:**
 
@@ -428,7 +428,7 @@ spack env deactivate
 
 O projeto utiliza o Open MPI 4.1.8 como implementação do padrão MPI (Message Passing Interface), responsável pela comunicação entre processos paralelos dentro de um mesmo nó ou entre diferentes nós computacionais.
 
-Os ambientes HPL e OSU compartilham a mesma instalação do Open MPI, identificada pelo hash `usptl2x`.
+Os ambientes HPL e OSU compartilham a mesma instalação do Open MPI, identificada pelo *hash* `usptl2x`.
 
 ### Configuração da instalação
 
@@ -484,6 +484,8 @@ A instalação realizada não disponibiliza os componentes `ucx` e `openib` para
 
 Optou-se por manter essa configuração ao longo do desenvolvimento do projeto, uma vez que a adoção de mecanismos de comunicação nativa InfiniBand exigiria alterações nas dependências e a repetição dos experimentos já realizados. Essa decisão permitiu preservar a consistência das condições experimentais e a comparabilidade dos resultados.
 
+A utilização de mecanismos de comunicação nativa InfiniBand foi investigada posteriormente em um ambiente independente, com o objetivo de avaliar seu impacto no desempenho dos *benchmarks*.
+
 A interface de rede utilizada para o transporte TCP dos dados MPI pode ser selecionada por meio da variável de ambiente `OMPI_MCA_btl_tcp_if_include`.
 
 **Selecionar a rede Ethernet:**
@@ -501,6 +503,8 @@ export OMPI_MCA_btl_tcp_if_include=ib0
 Essa configuração restringe o transporte de dados do componente BTL `tcp` à interface selecionada, sem necessariamente restringir as mensagens de controle do Open MPI.
 
 Ambas as interfaces foram avaliadas durante os testes do HPL. A partir dos resultados obtidos, foi selecionada a interface `ib0` para os experimentos de referência do HPL e os experimentos preliminares do OSU.
+
+Os resultados da comparação entre as interfaces estão descritos em [HPL — Estabelecimento da referência de desempenho](hpl-baseline.md).
 
 As características das redes de interconexão disponíveis no *cluster* estão descritas em [Ambiente computacional — cluster Tuco-Tuco](cluster.md).
 
@@ -574,7 +578,7 @@ Os scripts de automação, processamento e visualização dos resultados utiliza
 
 Essa separação permite manter o ambiente de processamento independente dos ambientes de execução dos *benchmarks*.
 
-Os procedimentos de automação e processamento estão descritos em [Automação dos experimentos HPL](hpl-automation.md).
+Os procedimentos de automação e processamento estão descritos em [HPL — Automação dos experimentos](hpl-automation.md).
 
 ## Reprodução dos ambientes
 
@@ -585,8 +589,8 @@ A reprodução dos ambientes deve considerar os seguintes componentes e caracter
 | Componente           | Configuração |
 | -------------------- | ------------ |
 | Sistema operacional  | CentOS Linux 7 |
-| Arquitetura          | x86_64 |
-| Alvo de compilação   | x86_64_v3 |
+| Arquitetura          | `x86_64` |
+| Alvo de compilação   | `x86_64_v3` |
 | Compilador           | GCC 12.1.0 |
 | glibc                | 2.17 |
 | Spack                | 1.3.0.dev0 |

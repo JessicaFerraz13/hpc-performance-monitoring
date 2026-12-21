@@ -31,7 +31,7 @@ Representação funcional simplificada; não descreve a topologia física das re
 | Domínios NUMA      | 2                                                                  |
 | Memória RAM        | 64 GB documentados; aproximadamente 62 GiB reconhecidos pelo Linux |
 | Sistema operacional | CentOS Linux 7                                                     |
-| Kernel              | `3.10.0-514.el7.x86_64`                                          |
+| *Kernel*              | `3.10.0-514.el7.x86_64`                                          |
 | Interfaces de rede  | Ethernet e InfiniBand                                              |
 
 A caracterização do hardware e do sistema operacional confirmou a homogeneidade das configurações dos nós `n002`, `n003` e `n004` quanto às características apresentadas. Segundo a documentação do *cluster*, o nó `n001` possui a mesma configuração de hardware, embora não tenha sido possível verificar suas características diretamente devido à sua indisponibilidade.
@@ -68,7 +68,7 @@ Optou-se por preservar o ambiente de software validado, mantendo a consistência
 
 Posteriormente, foi configurado um ambiente independente com suporte ao UCX, no qual foram realizadas avaliações preliminares de desempenho utilizando transporte nativo InfiniBand. A incorporação desse suporte ao ambiente de software do projeto constitui uma possibilidade de trabalho futuro.
 
-Consulte [HPL multinode e baseline](hpl-multinode-baseline.md) e [OSU: configuração e execução preliminar](osu-inicial.md) para conhecer as condições experimentais adotadas e os resultados das comparações preliminares entre IPoIB e transporte nativo InfiniBand.
+Consulte [HPL — Estabelecimento da referência de desempenho](hpl-baseline.md) e [OSU — Configuração e execução preliminar](osu-preliminary.md) para conhecer as condições experimentais adotadas e os resultados das comparações entre os mecanismos de comunicação avaliados.
 
 ### Armazenamento compartilhado
 
@@ -78,9 +78,9 @@ Isso permite acessar os executáveis, as configurações e os resultados experim
 
 ## Acesso ao ambiente
 
-O acesso requer uma conta autorizada no *cluster*, o perfil VPN fornecido pelo C3 e um cliente SSH. O fluxo utilizado no projeto foi:
+O acesso requer uma conta autorizada no *cluster*, conexão à rede interna da FURG ou à VPN do C3 e um cliente SSH. O fluxo utilizado no projeto foi:
 
-```flow
+```text
 Computador local → VPN institucional → rede interna → SSH → c3cluster
 ```
 
@@ -92,7 +92,7 @@ A configuração de acesso deve seguir o [guia do cluster Tuco-Tuco](https://tuc
 
 ### Configuração do cliente SSH
 
-Para simplificar o acesso, pode-se configurar um alias no arquivo `~/.ssh/config` do computador local. Exemplo (substituir os valores pelos dados fornecidos pelo C3 e pelo caminho da chave local):
+Para simplificar o acesso, pode-se configurar um *alias* no arquivo `~/.ssh/config` do computador local. Exemplo (substituir os valores pelos dados fornecidos pelo C3 e pelo caminho da chave local):
 
 ```sshconfig
 Host tuco-tuco
@@ -101,7 +101,7 @@ Host tuco-tuco
     IdentityFile ~/.ssh/id_ed25519
 ```
 
-Com o alias configurado, executar no computador local:
+Com o *alias* configurado, executar no computador local:
 
 ```bash
 ssh tuco-tuco
@@ -111,7 +111,7 @@ Após a conexão SSH, os comandos apresentados nesta documentação são executa
 
 ### Transferência de arquivos
 
-O SCP permite copiar arquivos entre o computador local e o *cluster*; o rsync permite sincronizar diretórios de maneira incremental. Os exemplos a seguir devem ser executados no computador local, considerando o alias SSH configurado anteriormente e as ferramentas instaladas.
+O `scp` permite copiar arquivos entre o computador local e o *cluster*; o `rsync` permite sincronizar diretórios de maneira incremental. Os exemplos a seguir devem ser executados no computador local, considerando o *alias* SSH configurado anteriormente e as ferramentas instaladas.
 
 **Enviar um arquivo local para o *cluster*:**
 
@@ -133,7 +133,7 @@ rsync -avh --dry-run --exclude=".spack-env/" --exclude=".git/" tuco-tuco:~/hpc-p
 
 A sincronização incremental permite manter uma cópia local atualizada do projeto, transferindo apenas arquivos novos ou modificados. Os diretórios internos gerados pelo Spack e os metadados do Git são excluídos da transferência.
 
-A opção `--dry-run` deve ser removida somente após a conferência da operação simulada. No Windows, o rsync precisa estar disponível no ambiente local. Antes da sincronização, deve-se verificar se existem alterações locais ainda não enviadas ao *cluster*, evitando sua sobrescrita inadvertida.
+A opção `--dry-run` deve ser removida somente após a conferência da operação simulada. No Windows, o `rsync` precisa estar disponível no ambiente local. Antes da sincronização, deve-se verificar se existem alterações locais ainda não enviadas ao *cluster*, evitando sua sobrescrita inadvertida.
 
 ## Gerenciamento de recursos com Slurm
 
@@ -143,7 +143,7 @@ O Slurm gerencia as solicitações de recursos, o escalonamento e a execução d
 
 | Componente                         | Configuração                         |
 | ---------------------------------- | -------------------------------------- |
-| Versão do Slurm                   | `20.11.9`                            |
+| Versão do Slurm                   | 20.11.9                            |
 | Controlador                        | `c3cluster`                          |
 | Partição padrão                 | `all`                                |
 | Nós da partição                 | `n001`, `n002`, `n003`, `n004` |
@@ -233,13 +233,13 @@ O limite de tempo solicitado ao Slurm refere-se ao período de execução do *jo
 
 Durante a caracterização, o Slurm registrava apenas duas CPUs (`CPUTot=2`) e 1 MiB de memória (`RealMemory=1`) por nó, apesar de os nós examinados possuírem 16 núcleos físicos e aproximadamente 62 GiB de RAM reconhecidos pelo Linux. Solicitações convencionais de mais de duas tarefas por nó foram recusadas. Consultas à afinidade e aos mecanismos de controle de recursos indicaram que os processos examinados não estavam efetivamente limitados a esses valores.
 
-A estratégia adotada para o HPL utiliza `--overcommit` na submissão ao Slurm, alocação exclusiva dos nós e lançamento pelo Open MPI com um *rank* vinculado a cada núcleo físico. A opção flexibiliza a contabilização das tarefas pelo escalonador; ela não cria recursos físicos nem autoriza o uso de nós fora da alocação. O Open MPI é utilizado sem *oversubscription*, e a distribuição efetiva dos processos é verificada pelos registros de afinidade.
+A estratégia adotada para o HPL utiliza `--overcommit` na submissão ao Slurm e lançamento pelo Open MPI com um *rank* vinculado a cada núcleo físico. A opção flexibiliza a contabilização das tarefas pelo escalonador; ela não cria recursos físicos nem autoriza o uso de nós fora da alocação. O Open MPI é utilizado sem *oversubscription*, e a distribuição efetiva dos processos é verificada pelos registros de afinidade.
 
 Esse procedimento foi validado na configuração observada e não deve ser aplicado indiscriminadamente a outros *clusters*. Se o cadastro dos recursos ou a política de utilização mudar, o procedimento de alocação deverá ser reavaliado.
 
 ### Integração MPI–Slurm
 
-A configuração padrão do Slurm indicava `MpiDefault=pmix`, mas o plugin PMIx correspondente não estava disponível. A consulta abaixo listou apenas `pmi2` e `none`:
+A configuração padrão do Slurm indicava `MpiDefault=pmix`, mas o *plugin* PMIx correspondente não estava disponível. A consulta abaixo listou apenas `pmi2` e `none`:
 
 ```bash
 srun --mpi=list

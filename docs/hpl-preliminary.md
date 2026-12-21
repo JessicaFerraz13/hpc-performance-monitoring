@@ -6,37 +6,35 @@ As características da infraestrutura computacional estão descritas em [Ambient
 
 ## Objetivos
 
-A execução preliminar foi realizada com os seguintes objetivos:
-
-- Validar o funcionamento do HPL nos nós computacionais.
+- Validar o funcionamento do HPL no ambiente computacional.
 - Verificar a integração entre o Slurm e o Open MPI.
 - Validar a distribuição e a afinidade dos processos MPI.
 - Verificar a conclusão do *benchmark* e a aprovação da validação numérica.
 - Obter uma medição inicial de desempenho computacional.
 
-## Ambiente de software
+## Ambiente experimental
 
-O experimento foi realizado utilizando o ambiente Spack localizado em `benchmarks/spack-env`.
+O experimento foi realizado utilizando o ambiente Spack localizado em `benchmarks/spack-env/`.
 
 | Componente | Versão |
 | --- | --- |
 | HPL | 2.3 |
-| GCC | 12.1.0 |
 | Open MPI | 4.1.8 |
 | OpenBLAS | 0.3.34 |
+| GCC | 12.1.0 |
 
 O HPL foi instalado com o suporte ao OpenMP desabilitado (`~openmp`) e o OpenBLAS sem paralelismo interno (`threads=none`), concentrando o paralelismo da execução nos processos MPI.
 
 As configurações do ambiente estão preservadas nos seguintes arquivos:
 
-- [spack.yaml](../benchmarks/spack-env/spack.yaml)
-- [spack.lock](../benchmarks/spack-env/spack.lock)
+- [`spack.yaml`](../benchmarks/spack-env/spack.yaml)
+- [`spack.lock`](../benchmarks/spack-env/spack.lock)
 
 ## Configuração do HPL
 
 O HPL utiliza o arquivo `HPL.dat` para definir as características do problema computacional e os parâmetros do algoritmo de resolução do sistema linear.
 
-O arquivo utilizado na execução preliminar está disponível em [HPL.dat](../benchmarks/hpl/configs/preliminary/HPL.dat).
+O arquivo utilizado na execução preliminar está disponível em [`HPL.dat`](../benchmarks/hpl/configs/preliminary/HPL.dat).
 
 ### Tamanho do problema e grade de processos
 
@@ -87,7 +85,7 @@ O HPL verifica a precisão da solução obtida por meio do cálculo do resíduo 
 
 A execução foi realizada por meio de um script Bash submetido ao Slurm para a alocação dos recursos computacionais, utilizando o `mpirun` para a inicialização dos processos MPI.
 
-O script utilizado na execução preliminar está disponível em [run-hpl-preliminary.sh](../scripts/run-hpl-preliminary.sh).
+O script utilizado na execução preliminar está disponível em [`run-hpl-preliminary.sh`](../scripts/run-hpl-preliminary.sh).
 
 ### Alocação de recursos com Slurm
 
@@ -188,7 +186,6 @@ spack env deactivate
 
 | Informação | Valor |
 | --- | --- |
-| Data e hora UTC registradas pelo script | 2026-12-02 00:59:19 |
 | JobID | `1085` |
 | Nó computacional | `n002` |
 | Quantidade de nós | 1 |
@@ -230,8 +227,8 @@ Os arquivos originais do experimento estão preservados no projeto:
 
 | Arquivo | Conteúdo |
 | --- | --- |
-| [hpl-1085.out](../data/raw/hpl/preliminary/hpl-1085.out) | Identificação da execução, parâmetros experimentais, métricas de desempenho e validação numérica |
-| [hpl-1085.err](../data/raw/hpl/preliminary/hpl-1085.err) | Registros de distribuição e afinidade dos processos MPI |
+| [`hpl-1085.out`](../data/raw/hpl/preliminary/hpl-1085.out) | Identificação da execução, parâmetros experimentais, métricas de desempenho e validação numérica |
+| [`hpl-1085.err`](../data/raw/hpl/preliminary/hpl-1085.err) | Registros de distribuição e afinidade dos processos MPI |
 
 ## Considerações finais
 
@@ -239,4 +236,4 @@ A execução preliminar confirmou o funcionamento do HPL no ambiente computacion
 
 O experimento teve caráter de validação funcional. Como foi realizada uma única medição válida, não foram avaliadas a variabilidade do desempenho ou a escalabilidade da execução.
 
-Os procedimentos consolidados e os experimentos realizados posteriormente para o estabelecimento da referência de desempenho estão descritos em [HPL multinode e baseline](hpl-multinode-baseline.md).
+Os procedimentos consolidados e os experimentos realizados posteriormente para o estabelecimento da referência de desempenho estão descritos em [HPL — Estabelecimento da referência de desempenho](hpl-baseline.md).
