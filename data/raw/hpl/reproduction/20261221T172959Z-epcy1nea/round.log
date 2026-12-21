@@ -1,0 +1,143 @@
+[AUTOMATE] Iniciando rodada experimental.
+[AUTOMATE] Rodada: 20261221T172959Z-epcy1nea
+[AUTOMATE] Pasta base: reproduction
+[AUTOMATE] Data inicial: 2026-12-21T17:29:59Z
+[AUTOMATE] Diretorio de dados brutos: /home/jfrosario/hpc-performance-monitoring/data/raw/hpl/reproduction/20261221T172959Z-epcy1nea
+[AUTOMATE] Diretorio de dados processados: /home/jfrosario/hpc-performance-monitoring/data/processed/hpl/reproduction/20261221T172959Z-epcy1nea
+[AUTOMATE] Diretorio de graficos: /home/jfrosario/hpc-performance-monitoring/plots/hpl/reproduction/20261221T172959Z-epcy1nea
+[AUTOMATE] Configuracoes: [1, 2, 3]
+[AUTOMATE] Repeticoes por configuracao: 5
+[AUTOMATE] Medicoes planejadas: 15
+[AUTOMATE] Preparando: hpl-reproduction-1n-r1
+[AUTOMATE] Estados dos nos: n001=down*, n002=idle, n003=idle, n004=idle
+[AUTOMATE] hpl-reproduction-1n-r1 | Nos: n002 | MPI: 16
+[AUTOMATE] Submetendo job e aguardando conclusao.
+[AUTOMATE] hpl-reproduction-1n-r1 | JobID: 1211 | SUCESSO | Retorno: 0
+[AUTOMATE] Preparando: hpl-reproduction-2n-r1
+[AUTOMATE] Estados dos nos: n001=down*, n002=idle, n003=idle, n004=idle
+[AUTOMATE] hpl-reproduction-2n-r1 | Nos: n002,n003 | MPI: 32
+[AUTOMATE] Submetendo job e aguardando conclusao.
+[AUTOMATE] hpl-reproduction-2n-r1 | JobID: 1212 | SUCESSO | Retorno: 0
+[AUTOMATE] Preparando: hpl-reproduction-3n-r1
+[AUTOMATE] Estados dos nos: n001=down*, n002=idle, n003=idle, n004=idle
+[AUTOMATE] hpl-reproduction-3n-r1 | Nos: n002,n003,n004 | MPI: 48
+[AUTOMATE] Submetendo job e aguardando conclusao.
+[AUTOMATE] hpl-reproduction-3n-r1 | JobID: 1213 | SUCESSO | Retorno: 0
+[AUTOMATE] Preparando: hpl-reproduction-1n-r2
+[AUTOMATE] Estados dos nos: n001=down*, n002=idle, n003=idle, n004=idle
+[AUTOMATE] hpl-reproduction-1n-r2 | Nos: n002 | MPI: 16
+[AUTOMATE] Submetendo job e aguardando conclusao.
+[AUTOMATE] hpl-reproduction-1n-r2 | JobID: 1214 | SUCESSO | Retorno: 0
+[AUTOMATE] Preparando: hpl-reproduction-2n-r2
+[AUTOMATE] Estados dos nos: n001=down*, n002=idle, n003=idle, n004=idle
+[AUTOMATE] hpl-reproduction-2n-r2 | Nos: n002,n003 | MPI: 32
+[AUTOMATE] Submetendo job e aguardando conclusao.
+[AUTOMATE] hpl-reproduction-2n-r2 | JobID: 1215 | SUCESSO | Retorno: 0
+[AUTOMATE] Preparando: hpl-reproduction-3n-r2
+[AUTOMATE] Estados dos nos: n001=down*, n002=idle, n003=idle, n004=idle
+[AUTOMATE] hpl-reproduction-3n-r2 | Nos: n002,n003,n004 | MPI: 48
+[AUTOMATE] Submetendo job e aguardando conclusao.
+[AUTOMATE] hpl-reproduction-3n-r2 | JobID: 1216 | SUCESSO | Retorno: 0
+[AUTOMATE] Preparando: hpl-reproduction-1n-r3
+[AUTOMATE] Estados dos nos: n001=down*, n002=idle, n003=idle, n004=idle
+[AUTOMATE] hpl-reproduction-1n-r3 | Nos: n002 | MPI: 16
+[AUTOMATE] Submetendo job e aguardando conclusao.
+[AUTOMATE] hpl-reproduction-1n-r3 | JobID: 1217 | SUCESSO | Retorno: 0
+[AUTOMATE] Preparando: hpl-reproduction-2n-r3
+[AUTOMATE] Estados dos nos: n001=down*, n002=idle, n003=idle, n004=idle
+[AUTOMATE] hpl-reproduction-2n-r3 | Nos: n002,n003 | MPI: 32
+[AUTOMATE] Submetendo job e aguardando conclusao.
+[AUTOMATE] hpl-reproduction-2n-r3 | JobID: 1218 | SUCESSO | Retorno: 0
+[AUTOMATE] Preparando: hpl-reproduction-3n-r3
+[AUTOMATE] Estados dos nos: n001=down*, n002=idle, n003=idle, n004=idle
+[AUTOMATE] hpl-reproduction-3n-r3 | Nos: n002,n003,n004 | MPI: 48
+[AUTOMATE] Submetendo job e aguardando conclusao.
+[AUTOMATE] hpl-reproduction-3n-r3 | JobID: 1219 | SUCESSO | Retorno: 0
+[AUTOMATE] Preparando: hpl-reproduction-1n-r4
+[AUTOMATE] Estados dos nos: n001=down*, n002=idle, n003=idle, n004=idle
+[AUTOMATE] hpl-reproduction-1n-r4 | Nos: n002 | MPI: 16
+[AUTOMATE] Submetendo job e aguardando conclusao.
+[AUTOMATE] hpl-reproduction-1n-r4 | JobID: 1220 | SUCESSO | Retorno: 0
+[AUTOMATE] Preparando: hpl-reproduction-2n-r4
+[AUTOMATE] Estados dos nos: n001=down*, n002=idle, n003=idle, n004=idle
+[AUTOMATE] hpl-reproduction-2n-r4 | Nos: n002,n003 | MPI: 32
+[AUTOMATE] Submetendo job e aguardando conclusao.
+[AUTOMATE] hpl-reproduction-2n-r4 | JobID: 1221 | SUCESSO | Retorno: 0
+[AUTOMATE] Preparando: hpl-reproduction-3n-r4
+[AUTOMATE] Estados dos nos: n001=down*, n002=idle, n003=idle, n004=idle
+[AUTOMATE] hpl-reproduction-3n-r4 | Nos: n002,n003,n004 | MPI: 48
+[AUTOMATE] Submetendo job e aguardando conclusao.
+[AUTOMATE] hpl-reproduction-3n-r4 | JobID: 1222 | SUCESSO | Retorno: 0
+[AUTOMATE] Preparando: hpl-reproduction-1n-r5
+[AUTOMATE] Estados dos nos: n001=down*, n002=idle, n003=idle, n004=idle
+[AUTOMATE] hpl-reproduction-1n-r5 | Nos: n002 | MPI: 16
+[AUTOMATE] Submetendo job e aguardando conclusao.
+[AUTOMATE] hpl-reproduction-1n-r5 | JobID: 1223 | SUCESSO | Retorno: 0
+[AUTOMATE] Preparando: hpl-reproduction-2n-r5
+[AUTOMATE] Estados dos nos: n001=down*, n002=idle, n003=idle, n004=idle
+[AUTOMATE] hpl-reproduction-2n-r5 | Nos: n002,n003 | MPI: 32
+[AUTOMATE] Submetendo job e aguardando conclusao.
+[AUTOMATE] hpl-reproduction-2n-r5 | JobID: 1224 | SUCESSO | Retorno: 0
+[AUTOMATE] Preparando: hpl-reproduction-3n-r5
+[AUTOMATE] Estados dos nos: n001=down*, n002=idle, n003=idle, n004=idle
+[AUTOMATE] hpl-reproduction-3n-r5 | Nos: n002,n003,n004 | MPI: 48
+[AUTOMATE] Submetendo job e aguardando conclusao.
+[AUTOMATE] hpl-reproduction-3n-r5 | JobID: 1225 | SUCESSO | Retorno: 0
+[AUTOMATE] Medicoes planejadas: 15
+[AUTOMATE] Medicoes com sucesso: 15
+[AUTOMATE] Medicoes com falha: 0
+[AUTOMATE] Medicoes omitidas: 0
+[AUTOMATE] Medicoes sem resultado: 0
+[AUTOMATE] Iniciando extract-hpl.py.
+[AUTOMATE] Saida de extract-hpl.py:
+[EXTRACT] Iniciando extracao
+[EXTRACT] Diretorio de entrada: /home/jfrosario/hpc-performance-monitoring/data/raw/hpl/reproduction/20261221T172959Z-epcy1nea
+[EXTRACT] Configuracoes de nos: [1, 2, 3]
+[EXTRACT] Repeticoes: 5
+[EXTRACT] Medicoes esperadas: 15
+[EXTRACT] Medicoes encontradas: 15
+[EXTRACT] Medicoes validas: 15
+[EXTRACT] Medicoes invalidas: 0
+[EXTRACT] Medicoes com avisos: 0
+[EXTRACT] Conjunto completo: SIM
+[EXTRACT] Conjunto valido: SIM
+[EXTRACT] CSV gerado: /home/jfrosario/hpc-performance-monitoring/data/processed/hpl/reproduction/20261221T172959Z-epcy1nea/measurements.csv
+[AUTOMATE] Codigo de retorno de extract-hpl.py: 0
+[AUTOMATE] Arquivo gerado: /home/jfrosario/hpc-performance-monitoring/data/processed/hpl/reproduction/20261221T172959Z-epcy1nea/measurements.csv
+[AUTOMATE] Iniciando analyze-hpl.py.
+[AUTOMATE] Saida de analyze-hpl.py:
+[ANALYZE] Iniciando analise
+[ANALYZE] Arquivo de entrada: /home/jfrosario/hpc-performance-monitoring/data/processed/hpl/reproduction/20261221T172959Z-epcy1nea/measurements.csv
+[ANALYZE] Configuracoes de nos: [1, 2, 3]
+[ANALYZE] Repeticoes esperadas: 5
+[ANALYZE] 1 no(s): 5/5 medicoes validas
+[ANALYZE] 2 no(s): 5/5 medicoes validas
+[ANALYZE] 3 no(s): 5/5 medicoes validas
+[ANALYZE] 1 no(s) | 5 repeticoes | 50.9780 s | 460.1420 GFLOPS | Speed-up: 1.0000 | Eficiencia: 100.00% | Outliers T/G: 2/2
+[ANALYZE] 2 no(s) | 5 repeticoes | 27.2260 s | 861.7520 GFLOPS | Speed-up: 1.8724 | Eficiencia: 93.62% | Outliers T/G: 0/0
+[ANALYZE] 3 no(s) | 5 repeticoes | 19.3620 s | 1211.8200 GFLOPS | Speed-up: 2.6329 | Eficiencia: 87.76% | Outliers T/G: 2/2
+[ANALYZE] CSV de estatisticas: /home/jfrosario/hpc-performance-monitoring/data/processed/hpl/reproduction/20261221T172959Z-epcy1nea/statistics.csv
+[ANALYZE] CSV de outliers: /home/jfrosario/hpc-performance-monitoring/data/processed/hpl/reproduction/20261221T172959Z-epcy1nea/outliers.csv
+[ANALYZE] Analise concluida.
+[AUTOMATE] Codigo de retorno de analyze-hpl.py: 0
+[AUTOMATE] Arquivo gerado: /home/jfrosario/hpc-performance-monitoring/data/processed/hpl/reproduction/20261221T172959Z-epcy1nea/statistics.csv
+[AUTOMATE] Arquivo gerado: /home/jfrosario/hpc-performance-monitoring/data/processed/hpl/reproduction/20261221T172959Z-epcy1nea/outliers.csv
+[AUTOMATE] Iniciando plot-hpl.py.
+[AUTOMATE] Saida de plot-hpl.py:
+[PLOT] Iniciando geracao dos graficos
+[PLOT] Arquivo de entrada: /home/jfrosario/hpc-performance-monitoring/data/processed/hpl/reproduction/20261221T172959Z-epcy1nea/statistics.csv
+[PLOT] Configuracoes disponiveis: [1, 2, 3]
+[PLOT] Grafico gerado: /home/jfrosario/hpc-performance-monitoring/plots/hpl/reproduction/20261221T172959Z-epcy1nea/time.png
+[PLOT] Grafico gerado: /home/jfrosario/hpc-performance-monitoring/plots/hpl/reproduction/20261221T172959Z-epcy1nea/gflops.png
+[PLOT] Grafico gerado: /home/jfrosario/hpc-performance-monitoring/plots/hpl/reproduction/20261221T172959Z-epcy1nea/speedup.png
+[PLOT] Grafico gerado: /home/jfrosario/hpc-performance-monitoring/plots/hpl/reproduction/20261221T172959Z-epcy1nea/efficiency.png
+[PLOT] Graficos gerados: 4/4
+[PLOT] Geracao concluida.
+[AUTOMATE] Codigo de retorno de plot-hpl.py: 0
+[AUTOMATE] Arquivo gerado: /home/jfrosario/hpc-performance-monitoring/plots/hpl/reproduction/20261221T172959Z-epcy1nea/efficiency.png
+[AUTOMATE] Arquivo gerado: /home/jfrosario/hpc-performance-monitoring/plots/hpl/reproduction/20261221T172959Z-epcy1nea/gflops.png
+[AUTOMATE] Arquivo gerado: /home/jfrosario/hpc-performance-monitoring/plots/hpl/reproduction/20261221T172959Z-epcy1nea/speedup.png
+[AUTOMATE] Arquivo gerado: /home/jfrosario/hpc-performance-monitoring/plots/hpl/reproduction/20261221T172959Z-epcy1nea/time.png
+[AUTOMATE] Pos-processamento concluido.
+[AUTOMATE] Data final: 2026-12-21T17:43:12Z
+[AUTOMATE] Rodada concluida com sucesso.
