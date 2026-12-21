@@ -190,7 +190,7 @@ A validade de cada medição é distinguida da completude do conjunto experiment
 
 As medições inválidas não são utilizadas no cálculo das estatísticas. Quando existem medições válidas, é possível produzir uma análise parcial, identificando as configurações e repetições efetivamente disponíveis.
 
-Os critérios implementados nos scripts estão descritos em [HPL — Automação dos experimentos](hpl-automation.md).
+Os critérios implementados nos scripts estão descritos em [HPL — Automação das rodadas experimentais](hpl-automation.md).
 
 ## Tratamento e análise dos resultados
 
@@ -245,7 +245,7 @@ Foram definidos quatro gráficos para a avaliação de desempenho e escalabilida
 
 Os gráficos de *speed-up* e eficiência são gerados somente quando existe uma referência válida de um nó na rodada analisada.
 
-Os dados brutos, as medições extraídas, as estatísticas e os gráficos são mantidos separadamente, permitindo consultar os resultados e reproduzir as etapas de processamento. Os procedimentos implementados estão descritos em [HPL — Automação dos experimentos](hpl-automation.md).
+Os dados brutos, as medições extraídas, as estatísticas e os gráficos são mantidos separadamente, permitindo consultar os resultados e reproduzir as etapas de processamento. Os procedimentos implementados estão descritos em [HPL — Automação das rodadas experimentais](hpl-automation.md).
 
 ## Estabelecimento do *baseline*
 

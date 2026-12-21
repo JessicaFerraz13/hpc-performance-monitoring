@@ -578,7 +578,7 @@ Os scripts de automação, processamento e visualização dos resultados utiliza
 
 Essa separação permite manter o ambiente de processamento independente dos ambientes de execução dos *benchmarks*.
 
-Os procedimentos de automação e processamento estão descritos em [HPL — Automação dos experimentos](hpl-automation.md).
+Os procedimentos de automação e processamento estão descritos em [HPL — Automação das rodadas experimentais](hpl-automation.md).
 
 ## Reprodução dos ambientes
 

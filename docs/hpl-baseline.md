@@ -590,4 +590,4 @@ A referência estabelecida caracteriza o desempenho observado nas condições ex
 
 A configuração de quatro nós permanece pendente de validação. Além disso, as cinco repetições por configuração não caracterizam a variabilidade de longo prazo, sendo necessária a coleta de medições históricas para avaliar tendências e estabelecer critérios de alerta.
 
-As configurações experimentais e os procedimentos estabelecidos nesta etapa serviram de base para o desenvolvimento posterior da automação das rodadas experimentais, descrita em [HPL — Automação dos experimentos](hpl-automation.md).
+As configurações experimentais e os procedimentos estabelecidos nesta etapa serviram de base para o desenvolvimento posterior da automação das rodadas experimentais, descrita em [HPL — Automação das rodadas experimentais](hpl-automation.md).
