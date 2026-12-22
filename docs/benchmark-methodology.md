@@ -36,7 +36,7 @@ O OSU Micro-Benchmarks reúne testes destinados à avaliação do desempenho da 
 
 Diferentemente do HPL, que combina operações computacionais e comunicação entre processos, esses testes permitem avaliar características específicas da comunicação MPI em função do tamanho das mensagens.
 
-Os procedimentos experimentais do OSU ainda não foram consolidados. Os testes realizados, os procedimentos de execução e os resultados preliminares estão descritos em [OSU — Configuração e execução preliminar](osu-preliminary.md).
+Os procedimentos experimentais do OSU ainda não foram consolidados. Os testes realizados, os procedimentos de execução e os resultados preliminares estão descritos em [OSU Micro-Benchmarks — Configuração e execução preliminar](osu-preliminary.md).
 
 ## Configuração dos recursos computacionais
 

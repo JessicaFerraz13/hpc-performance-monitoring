@@ -68,11 +68,11 @@ Optou-se por preservar o ambiente de software validado, mantendo a consistência
 
 Posteriormente, foi configurado um ambiente independente com suporte ao UCX, no qual foram realizadas avaliações preliminares de desempenho utilizando transporte nativo InfiniBand. A incorporação desse suporte ao ambiente de software do projeto constitui uma possibilidade de trabalho futuro.
 
-Consulte [HPL — Estabelecimento da referência de desempenho](hpl-baseline.md) e [OSU — Configuração e execução preliminar](osu-preliminary.md) para conhecer as condições experimentais adotadas e os resultados das comparações entre os mecanismos de comunicação avaliados.
+Consulte [HPL — Estabelecimento da referência de desempenho](hpl-baseline.md) e [OSU Micro-Benchmarks — Configuração e execução preliminar](osu-preliminary.md) para conhecer as condições experimentais adotadas e os resultados das comparações entre os mecanismos de comunicação avaliados.
 
 ### Armazenamento compartilhado
 
-O ambiente dispõe de armazenamento compartilhado: o sistema de arquivos `/home` reside no nó de acesso e é montado nos nós de cálculo, conforme a [documentação institucional](https://tuco-tuco.gitlab.io/).
+O ambiente dispõe de armazenamento compartilhado: o sistema de arquivos `/home` reside no nó de acesso e é montado nos nós de cálculo, conforme a [documentação institucional do *cluster* Tuco-Tuco](https://tuco-tuco.gitlab.io/).
 
 Isso permite acessar os executáveis, as configurações e os resultados experimentais a partir das diferentes máquinas, sem copiar os arquivos individualmente para cada nó.
 
@@ -88,7 +88,7 @@ Computador local → VPN institucional → rede interna → SSH → c3cluster
 2. Estabelecer a conexão SSH com o nó de acesso, utilizando autenticação por chave criptográfica.
 3. Confirmar o acesso ao ambiente remoto e ao diretório pessoal.
 
-A configuração de acesso deve seguir o [guia do cluster Tuco-Tuco](https://tuco-tuco.gitlab.io/) e as orientações do administrador. Não são distribuídos neste repositório perfis VPN, chaves privadas, credenciais ou endereços internos.
+A configuração de acesso deve seguir a [documentação institucional do *cluster* Tuco-Tuco](https://tuco-tuco.gitlab.io/) e as orientações do administrador. Não são distribuídos neste repositório perfis VPN, chaves privadas, credenciais ou endereços internos.
 
 ### Configuração do cliente SSH
 

@@ -416,7 +416,7 @@ A verificação confirmou que ambos os executáveis estão vinculados à bibliot
 
 Não foram identificadas dependências dinâmicas não localizadas.
 
-A validação funcional dos *benchmarks* foi realizada nos nós computacionais. Os procedimentos de execução e os resultados experimentais estão descritos em [OSU — Configuração e execução preliminar](osu-preliminary.md).
+A validação funcional dos *benchmarks* foi realizada nos nós computacionais. Os procedimentos de execução e os resultados experimentais estão descritos em [OSU Micro-Benchmarks — Configuração e execução preliminar](osu-preliminary.md).
 
 **Desativar o ambiente:**
 
