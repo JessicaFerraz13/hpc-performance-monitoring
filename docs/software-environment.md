@@ -4,7 +4,7 @@ Este documento descreve as ferramentas, os compiladores, as bibliotecas e os amb
 
 As orientações e ressalvas para a reprodução dos ambientes estão apresentadas na seção [Reprodução dos ambientes](#reprodução-dos-ambientes).
 
-As características da infraestrutura computacional e os procedimentos de acesso ao *cluster* estão documentados em [Ambiente computacional — cluster Tuco-Tuco](cluster.md).
+As características da infraestrutura computacional e os procedimentos de acesso ao *cluster* estão documentados em [Ambiente computacional — *cluster* Tuco-Tuco](cluster.md).
 
 ## Visão geral
 
@@ -172,7 +172,7 @@ As principais opções de instalação foram:
 
 As opções de configuração do Open MPI estão descritas na seção [Comunicação MPI](#comunicação-mpi).
 
-A desativação do OpenMP e do *multithreading* interno do OpenBLAS permite concentrar o paralelismo dos experimentos nos processos MPI, facilitando o controle da distribuição dos recursos computacionais.
+A desativação do OpenMP e do paralelismo interno do OpenBLAS permite concentrar o paralelismo dos experimentos nos processos MPI, facilitando o controle da distribuição dos recursos computacionais.
 
 ### Criação e instalação do ambiente
 
@@ -302,7 +302,7 @@ As principais opções de instalação foram:
 | `~cuda`             | Desabilitar o suporte à tecnologia CUDA  |
 | `~rocm`             | Desabilitar o suporte à tecnologia ROCm  |
 | `~papi`             | Desabilitar o suporte aos contadores de desempenho do PAPI |
-| `~graphing`         | Desabilitar a geração interna de gráficos |
+| `~graphing`         | Desabilitar a geração integrada de gráficos |
 
 A configuração foi direcionada à avaliação da comunicação MPI utilizando os processadores e as redes de interconexão disponíveis no *cluster*, sem suporte à comunicação envolvendo aceleradores gráficos.
 
@@ -461,7 +461,7 @@ Na comunicação ponto a ponto, destacam-se duas camadas da arquitetura MCA:
 - PML (Point-to-point Messaging Layer): implementa as operações de comunicação ponto a ponto do MPI.
 - BTL (Byte Transfer Layer): disponibiliza mecanismos de transporte de dados, como memória compartilhada e comunicação por TCP.
 
-O Open MPI pode utilizar diferentes componentes PML, associados a diferentes mecanismos de transporte. No ambiente configurado para o projeto, a comunicação utiliza o PML `ob1` em conjunto com os seguintes componentes BTL:
+O Open MPI pode utilizar diferentes componentes PML, associados a diferentes mecanismos de transporte. No ambiente de software configurado para o projeto, o PML `ob1` pode utilizar os seguintes componentes BTL:
 
 | Componente | Mecanismo de comunicação |
 | ---------- | ------------------------ |
@@ -506,7 +506,7 @@ Ambas as interfaces foram avaliadas durante os testes do HPL. A partir dos resul
 
 Os resultados da comparação entre as interfaces estão descritos em [HPL — Estabelecimento da referência de desempenho](hpl-baseline.md).
 
-As características das redes de interconexão disponíveis no *cluster* estão descritas em [Ambiente computacional — cluster Tuco-Tuco](cluster.md).
+As características das redes de interconexão disponíveis no *cluster* estão descritas em [Ambiente computacional — *cluster* Tuco-Tuco](cluster.md).
 
 ### Integração com o Slurm
 
@@ -514,9 +514,9 @@ A instalação do Open MPI possui suporte à integração com o Slurm, permitind
 
 Na execução dos *benchmarks*, o Slurm é utilizado para solicitar e alocar os recursos computacionais, enquanto o `mpirun` é responsável pela inicialização, distribuição e vinculação dos processos MPI aos recursos disponíveis.
 
-Essa abordagem considera as particularidades da configuração do Slurm no *cluster*, descritas em [Ambiente computacional — cluster Tuco-Tuco](cluster.md).
+Essa abordagem considera as particularidades da configuração do Slurm no *cluster*, descritas em [Ambiente computacional — *cluster* Tuco-Tuco](cluster.md).
 
-Os parâmetros de distribuição e afinidade dos processos são apresentados em [Metodologia experimental](benchmark-methodology.md).
+Os critérios de distribuição e afinidade dos processos MPI estão descritos em [Metodologia experimental](benchmark-methodology.md). Os parâmetros específicos de cada execução são apresentados nas respectivas documentações experimentais.
 
 ## Ambiente de processamento e análise de resultados
 

@@ -2,7 +2,7 @@
 
 Este documento descreve a metodologia adotada no projeto `hpc-performance-monitoring` para o planejamento, a execução, a validação e a análise dos experimentos de desempenho computacional e de comunicação MPI.
 
-As características da infraestrutura computacional estão descritas em [Ambiente computacional — cluster Tuco-Tuco](cluster.md). As ferramentas, as bibliotecas e os ambientes utilizados estão documentados em [Ambiente de software](software-environment.md).
+As características da infraestrutura computacional estão descritas em [Ambiente computacional — *cluster* Tuco-Tuco](cluster.md). As ferramentas, as bibliotecas e os ambientes utilizados estão documentados em [Ambiente de software](software-environment.md).
 
 Os procedimentos específicos de configuração e execução dos *benchmarks*, bem como os resultados obtidos, são apresentados nas respectivas documentações experimentais.
 
@@ -61,9 +61,9 @@ Nos testes preliminares de comunicação entre nós com o OSU, foram utilizados 
 
 Nos experimentos do HPL e do OSU, o Slurm foi utilizado para solicitar e alocar os recursos computacionais, enquanto o `mpirun` foi utilizado para inicializar os processos MPI dentro das alocações.
 
-Nos experimentos de referência do HPL, os nós foram alocados de maneira exclusiva, reduzindo a interferência de outros *jobs* gerenciados pelo escalonador. As execuções foram realizadas sequencialmente.
+Nos experimentos de referência do HPL e na execução preliminar do OSU, os nós foram alocados de maneira exclusiva, reduzindo a interferência de outros *jobs* gerenciados pelo escalonador. As execuções do HPL foram realizadas sequencialmente.
 
-A opção `--overcommit` foi utilizada nas submissões do HPL devido à divergência entre os recursos registrados no Slurm e os recursos físicos disponíveis nos nós. As particularidades dessa configuração estão descritas em [Ambiente computacional — cluster Tuco-Tuco](cluster.md).
+A opção `--overcommit` foi utilizada nas submissões do HPL devido à divergência entre os recursos registrados no Slurm e os recursos físicos disponíveis nos nós. As particularidades dessa configuração estão descritas em [Ambiente computacional — *cluster* Tuco-Tuco](cluster.md).
 
 ### Distribuição e afinidade dos processos MPI
 
@@ -90,7 +90,7 @@ A comunicação MPI entre os nós nos experimentos de referência do HPL e nos e
 
 A configuração de comunicação foi preservada nas medições de referência. Alterações no mecanismo de transporte devem ser consideradas na interpretação dos resultados, uma vez que podem modificar os custos de comunicação entre os processos.
 
-As características das redes e os mecanismos de comunicação disponíveis estão descritos em [Ambiente computacional — cluster Tuco-Tuco](cluster.md) e [Ambiente de software](software-environment.md).
+As características das redes e os mecanismos de comunicação disponíveis estão descritos em [Ambiente computacional — *cluster* Tuco-Tuco](cluster.md) e [Ambiente de software](software-environment.md).
 
 ## Planejamento experimental
 
@@ -147,7 +147,7 @@ $$
 S(p) = \frac{\overline{T}_1}{\overline{T}_p}
 $$
 
-Em que `p` representa a quantidade de nós, $\overline{T}_1$ o tempo médio de execução com um nó e $\overline{T}_p$ o tempo médio com `p` nós.
+Em que $p$ representa a quantidade de nós, $\overline{T}_1$ o tempo médio de execução com um nó e $\overline{T}_p$ o tempo médio com $p$ nós.
 
 A eficiência paralela foi calculada em relação ao ganho ideal proporcional à quantidade de nós:
 

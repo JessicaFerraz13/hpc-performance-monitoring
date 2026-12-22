@@ -2,7 +2,7 @@
 
 Este documento descreve os procedimentos realizados durante a configuração e a validação funcional inicial do HPL no *cluster* Tuco-Tuco.
 
-As características da infraestrutura computacional estão descritas em [Ambiente computacional — cluster Tuco-Tuco](cluster.md). Os procedimentos de instalação e configuração do ambiente de software estão documentados em [Ambiente de software](software-environment.md).
+As características da infraestrutura computacional estão descritas em [Ambiente computacional — *cluster* Tuco-Tuco](cluster.md). Os procedimentos de instalação e configuração do ambiente de software estão documentados em [Ambiente de software](software-environment.md).
 
 ## Objetivos
 
@@ -36,15 +36,15 @@ O HPL utiliza o arquivo `HPL.dat` para definir as características do problema c
 
 O arquivo utilizado na execução preliminar está disponível em [`HPL.dat`](../benchmarks/hpl/configs/preliminary/HPL.dat).
 
-### Tamanho do problema e grade de processos
+### Tamanho do problema e grade lógica de processos
 
 | Parâmetro | Valor | Descrição |
 | --- | ---: | --- |
 | `N` | 8192 | Ordem da matriz de coeficientes |
 | `NB` | 128 | Tamanho dos blocos utilizados na distribuição da matriz |
-| `P` | 4 | Quantidade de linhas da grade de processos |
-| `Q` | 4 | Quantidade de colunas da grade de processos |
-| `PMAP` | 0 | Ordenação dos processos por linhas (*row-major*) |
+| `P` | 4 | Quantidade de linhas da grade lógica de processos |
+| `Q` | 4 | Quantidade de colunas da grade lógica de processos |
+| `PMAP` | 0 | Mapeamento dos processos por linhas (*row-major*) |
 
 A configuração utiliza uma matriz de coeficientes de dimensão 8192 × 8192, correspondendo a aproximadamente 512 MiB de armazenamento em precisão dupla, sem considerar as estruturas auxiliares utilizadas pelo HPL.
 
@@ -101,7 +101,7 @@ As diretivas utilizadas no script foram:
 | `--output=hpl-%j.out` | Definir o arquivo de saída padrão |
 | `--error=hpl-%j.err` | Definir o arquivo de saída de erros |
 
-A utilização da opção `--overcommit` considerou as particularidades da configuração do Slurm no *cluster*, descritas em [Ambiente computacional — cluster Tuco-Tuco](cluster.md).
+A utilização da opção `--overcommit` considerou as particularidades da configuração do Slurm no *cluster*, descritas em [Ambiente computacional — *cluster* Tuco-Tuco](cluster.md).
 
 ### Distribuição e afinidade dos processos MPI
 
@@ -151,6 +151,12 @@ spack env activate -p ./benchmarks/spack-env
 ```bash
 command -v xhpl
 command -v mpirun
+```
+
+**Preparar o diretório dos registros experimentais:**
+
+```bash
+mkdir -p data/raw/hpl/preliminary
 ```
 
 **Submeter o experimento ao Slurm:**
@@ -214,7 +220,7 @@ O arquivo de saída de erros contém 16 registros de afinidade, correspondentes 
 | Tempo de execução | 1,10 s |
 | Desempenho computacional | 332,14 GFLOPS |
 | Resíduo normalizado | 2,23350767 × 10⁻³ |
-| Limiar de validação | 16,0 |
+| Limiar de validação numérica | 16,0 |
 | Validação numérica | `PASSED` |
 
 O resíduo calculado foi inferior ao limiar estabelecido, resultando na aprovação da validação numérica.

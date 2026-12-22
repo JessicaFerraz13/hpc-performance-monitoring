@@ -1,4 +1,4 @@
-# Ambiente computacional — cluster Tuco-Tuco
+# Ambiente computacional — *cluster* Tuco-Tuco
 
 Este documento descreve a arquitetura do *cluster* Tuco-Tuco, do Centro de Ciências Computacionais (C3) da Universidade Federal do Rio Grande - FURG, os procedimentos básicos de acesso e utilização do Slurm e as particularidades do ambiente relevantes para o projeto `hpc-performance-monitoring`.
 
@@ -66,7 +66,7 @@ O Open MPI 4.1.8 instalado por meio do Spack foi configurado com a opção `fabr
 
 Optou-se por preservar o ambiente de software validado, mantendo a consistência das condições experimentais e a comparabilidade das medições com o *baseline* estabelecido.
 
-Posteriormente, foi configurado um ambiente independente com suporte ao UCX, no qual foram realizadas avaliações preliminares de desempenho utilizando transporte nativo InfiniBand. A incorporação desse suporte ao ambiente de software do projeto constitui uma possibilidade de trabalho futuro.
+Posteriormente, foi configurado um ambiente de software independente com suporte ao UCX, no qual foram realizadas avaliações complementares de desempenho utilizando comunicação nativa InfiniBand. A incorporação desse suporte ao ambiente de software do projeto constitui uma possibilidade de trabalho futuro.
 
 Consulte [HPL — Estabelecimento da referência de desempenho](hpl-baseline.md) e [OSU Micro-Benchmarks — Configuração e execução preliminar](osu-preliminary.md) para conhecer as condições experimentais adotadas e os resultados das comparações entre os mecanismos de comunicação avaliados.
 

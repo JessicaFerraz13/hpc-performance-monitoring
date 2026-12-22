@@ -149,11 +149,11 @@ Os parâmetros experimentais verificados diretamente são:
 | `N`                 | 32768            |
 | `NB`                | 128              |
 | `P`                 | 4                |
-| `PMAP`              | *column-major* |
+| `PMAP`              | 1 (*column-major*) |
 | Processos MPI por nó | 16               |
 | *Threads* OpenMP    | 1                |
 | *Threads* OpenBLAS  | 1                |
-| Limiar do resíduo    | 16,0             |
+| Limiar de validação numérica    | 16,0             |
 
 O valor de `Q` é verificado por meio da relação entre a grade lógica e a quantidade de processos MPI.
 
@@ -312,7 +312,7 @@ O orquestrador utiliza o comando `sbatch` com as seguintes opções:
 | `--job-name` | Identificar a configuração e a repetição |
 | `--nodes`    | Definir a quantidade de nós                 |
 | `--nodelist` | Definir os nós computacionais               |
-| `--ntasks`   | Definir a quantidade de processos MPI        |
+| `--ntasks`   | Definir a quantidade de tarefas solicitadas ao Slurm        |
 | `--output`   | Definir o arquivo `.out`                   |
 | `--error`    | Definir o arquivo `.err`                   |
 

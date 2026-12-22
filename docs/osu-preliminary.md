@@ -45,7 +45,7 @@ $$
 L = \frac{T}{2I}
 $$
 
-Em que $T$ corresponde ao tempo total medido e $I$ à quantidade de iterações. O resultado é apresentado em microssegundos (µs) para cada tamanho de mensagem.
+Em que $T$ corresponde ao tempo total medido, expresso em microssegundos (µs), e $I$ à quantidade de iterações de medição. O resultado representa a latência média de comunicação em um único sentido para cada tamanho de mensagem.
 
 ### Teste de largura de banda
 

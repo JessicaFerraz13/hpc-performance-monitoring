@@ -4,7 +4,7 @@ Este documento descreve os procedimentos de validação da execução distribuí
 
 Os experimentos foram realizados após a configuração do ambiente de software e a validação funcional do HPL, descritas nos seguintes documentos:
 
-- [Ambiente computacional — cluster Tuco-Tuco](cluster.md);
+- [Ambiente computacional — *cluster* Tuco-Tuco](cluster.md);
 - [Ambiente de software](software-environment.md);
 - [Metodologia experimental](benchmark-methodology.md);
 - [HPL — Configuração e execução preliminar](hpl-preliminary.md).
@@ -38,7 +38,7 @@ Os experimentos foram realizados utilizando o ambiente de software Spack configu
 
 O nó `n001` encontrava-se indisponível durante a realização dos experimentos, restringindo a coleta de medições às configurações de um, dois e três nós.
 
-As características da infraestrutura e os procedimentos de configuração do ambiente estão descritos em [Ambiente computacional — cluster Tuco-Tuco](cluster.md) e [Ambiente de software](software-environment.md).
+As características da infraestrutura e os procedimentos de configuração do ambiente estão descritos em [Ambiente computacional — *cluster* Tuco-Tuco](cluster.md) e [Ambiente de software](software-environment.md).
 
 ## Validação da execução distribuída
 
@@ -67,9 +67,9 @@ Inicialmente, o HPL foi executado individualmente em cada nó computacional disp
 
 | JobID | Nó | Tempo (s) | GFLOPS | Validação |
 | ---: | --- | ---: | ---: | --- |
-| 1138 | `n002` | 50,93 | 460,56 | `PASSED` |
-| 1139 | `n003` | 49,82 | 470,90 | `PASSED` |
-| 1140 | `n004` | 49,44 | 474,52 | `PASSED` |
+| `1138` | `n002` | 50,93 | 460,56 | `PASSED` |
+| `1139` | `n003` | 49,82 | 470,90 | `PASSED` |
+| `1140` | `n004` | 49,44 | 474,52 | `PASSED` |
 
 Os três nós concluíram os experimentos com aprovação da validação numérica e apresentaram valores próximos de desempenho computacional.
 
@@ -110,10 +110,10 @@ Foram realizadas execuções com dois e três nós, preservando os conjuntos de 
 
 | JobID | Nós | P × Q | Interface | Tempo (s) | GFLOPS |
 | ---: | ---: | --- | --- | ---: | ---: |
-| 1141 | 2 | 4 × 8 | Ethernet | 78,21 | 299,95 |
-| 1142 | 2 | 4 × 8 | IPoIB | 27,49 | 853,27 |
-| 1143 | 3 | 6 × 8 | Ethernet | 110,46 | 212,37 |
-| 1144 | 3 | 6 × 8 | IPoIB | 21,62 | 1085,20 |
+| `1141` | 2 | 4 × 8 | Ethernet | 78,21 | 299,95 |
+| `1142` | 2 | 4 × 8 | IPoIB | 27,49 | 853,27 |
+| `1143` | 3 | 6 × 8 | Ethernet | 110,46 | 212,37 |
+| `1144` | 3 | 6 × 8 | IPoIB | 21,62 | 1085,20 |
 
 Todos os experimentos apresentaram aprovação da validação numérica.
 
@@ -174,14 +174,14 @@ A tabela apresenta os resultados das etapas de validação e ajuste experimental
 
 | JobID | Nós | P × Q | Mapeamento | Tempo (s) | GFLOPS |
 | ---: | ---: | --- | --- | ---: | ---: |
-| 1138 | 1 | 4 × 4 | *row-major* | 50,93 | 460,56 |
-| 1149 | 1 | 4 × 4 | *column-major* | 50,95 | 460,38 |
-| 1142 | 2 | 4 × 8 | *row-major* | 27,49 | 853,27 |
-| 1145 | 2 | 4 × 8 | *column-major* | 26,79 | 875,64 |
-| 1144 | 3 | 6 × 8 | *row-major* | 21,62 | 1085,20 |
-| 1146 | 3 | 6 × 8 | *column-major* | 20,21 | 1160,80 |
-| 1147 | 3 | 4 × 12 | *row-major* | 19,43 | 1207,60 |
-| 1148 | 3 | 4 × 12 | *column-major* | 18,93 | 1239,10 |
+| `1138` | 1 | 4 × 4 | *row-major* | 50,93 | 460,56 |
+| `1149` | 1 | 4 × 4 | *column-major* | 50,95 | 460,38 |
+| `1142` | 2 | 4 × 8 | *row-major* | 27,49 | 853,27 |
+| `1145` | 2 | 4 × 8 | *column-major* | 26,79 | 875,64 |
+| `1144` | 3 | 6 × 8 | *row-major* | 21,62 | 1085,20 |
+| `1146` | 3 | 6 × 8 | *column-major* | 20,21 | 1160,80 |
+| `1147` | 3 | 4 × 12 | *row-major* | 19,43 | 1207,60 |
+| `1148` | 3 | 4 × 12 | *column-major* | 18,93 | 1239,10 |
 
 Para um nó, a alteração do mapeamento não apresentou diferença expressiva de desempenho. Para dois nós, o mapeamento por colunas apresentou desempenho superior ao mapeamento por linhas.
 
@@ -258,7 +258,7 @@ Os experimentos distribuídos foram realizados utilizando o script [`run-hpl.sh`
 
 A alocação exclusiva foi utilizada para reduzir a interferência de outros *jobs* sobre os recursos computacionais.
 
-A opção `--overcommit` foi necessária devido às divergências entre os recursos físicos dos nós e os recursos registrados no Slurm, conforme descrito em [Ambiente computacional — cluster Tuco-Tuco](cluster.md).
+A opção `--overcommit` foi necessária devido às divergências entre os recursos físicos dos nós e os recursos registrados no Slurm, conforme descrito em [Ambiente computacional — *cluster* Tuco-Tuco](cluster.md).
 
 ### Distribuição e afinidade dos processos MPI
 
@@ -451,21 +451,21 @@ Os resultados individuais e os registros das validações estão disponíveis em
 
 | Nós | Repetição | JobID | Tempo (s) | GFLOPS |
 | ---: | ---: | ---: | ---: | ---: |
-| 1 | 1 | 1150 | 50,96 | 460,36 |
-| 1 | 2 | 1155 | 50,97 | 460,26 |
-| 1 | 3 | 1157 | 50,89 | 460,95 |
-| 1 | 4 | 1159 | 51,04 | 459,60 |
-| 1 | 5 | 1163 | 50,96 | 460,35 |
-| 2 | 1 | 1151 | 26,91 | 871,86 |
-| 2 | 2 | 1153 | 26,74 | 877,20 |
-| 2 | 3 | 1158 | 26,79 | 875,64 |
-| 2 | 4 | 1161 | 26,74 | 877,38 |
-| 2 | 5 | 1162 | 26,87 | 872,93 |
-| 3 | 1 | 1152 | 19,09 | 1228,70 |
-| 3 | 2 | 1154 | 19,13 | 1226,50 |
-| 3 | 3 | 1156 | 19,27 | 1217,20 |
-| 3 | 4 | 1160 | 19,18 | 1223,10 |
-| 3 | 5 | 1164 | 19,06 | 1230,90 |
+| 1 | 1 | `1150` | 50,96 | 460,36 |
+| 1 | 2 | `1155` | 50,97 | 460,26 |
+| 1 | 3 | `1157` | 50,89 | 460,95 |
+| 1 | 4 | `1159` | 51,04 | 459,60 |
+| 1 | 5 | `1163` | 50,96 | 460,35 |
+| 2 | 1 | `1151` | 26,91 | 871,86 |
+| 2 | 2 | `1153` | 26,74 | 877,20 |
+| 2 | 3 | `1158` | 26,79 | 875,64 |
+| 2 | 4 | `1161` | 26,74 | 877,38 |
+| 2 | 5 | `1162` | 26,87 | 872,93 |
+| 3 | 1 | `1152` | 19,09 | 1228,70 |
+| 3 | 2 | `1154` | 19,13 | 1226,50 |
+| 3 | 3 | `1156` | 19,27 | 1217,20 |
+| 3 | 4 | `1160` | 19,18 | 1223,10 |
+| 3 | 5 | `1164` | 19,06 | 1230,90 |
 
 ### Resultados consolidados
 
@@ -521,8 +521,8 @@ Foram sinalizadas duas medições da configuração de um nó.
 
 | JobID | Repetição | Tempo (s) | GFLOPS | Métricas sinalizadas |
 | ---: | ---: | ---: | ---: | --- |
-| 1157 | 3 | 50,89 | 460,95 | Tempo e GFLOPS |
-| 1159 | 4 | 51,04 | 459,60 | Tempo e GFLOPS |
+| `1157` | 3 | 50,89 | 460,95 | Tempo e GFLOPS |
+| `1159` | 4 | 51,04 | 459,60 | Tempo e GFLOPS |
 
 Apesar da sinalização pelo método IQR, as medições apresentaram pequenas diferenças em relação às respectivas médias.
 
@@ -563,12 +563,12 @@ Foram realizadas execuções do HPL com dois e três nós, preservando os parâm
 
 | JobID | Nós | Comunicação | Tempo (s) | GFLOPS |
 | ---: | ---: | --- | ---: | ---: |
-| 1205 | 2 | TCP sobre Ethernet | 77,04 | 304,49 |
-| 1205 | 2 | TCP sobre IPoIB | 26,98 | 869,39 |
-| 1205 | 2 | InfiniBand nativo (UCX) | 28,23 | 830,93 |
-| 1207 | 3 | TCP sobre Ethernet | 68,49 | 342,49 |
-| 1207 | 3 | TCP sobre IPoIB | 20,04 | 1170,50 |
-| 1207 | 3 | InfiniBand nativo (UCX) | 20,21 | 1160,80 |
+| `1205` | 2 | TCP sobre Ethernet | 77,04 | 304,49 |
+| `1205` | 2 | TCP sobre IPoIB | 26,98 | 869,39 |
+| `1205` | 2 | InfiniBand nativo (UCX) | 28,23 | 830,93 |
+| `1207` | 3 | TCP sobre Ethernet | 68,49 | 342,49 |
+| `1207` | 3 | TCP sobre IPoIB | 20,04 | 1170,50 |
+| `1207` | 3 | InfiniBand nativo (UCX) | 20,21 | 1160,80 |
 
 Todos os experimentos apresentaram aprovação da validação numérica.
 
@@ -577,6 +577,8 @@ A comunicação nativa InfiniBand apresentou desempenho superior à Ethernet, ma
 Os experimentos tiveram caráter exploratório, com uma execução por configuração, não permitindo estabelecer conclusões definitivas sobre a superioridade dos mecanismos de comunicação.
 
 Optou-se por preservar o ambiente de software original e as condições experimentais do *baseline*, mantendo a utilização do IPoIB nas medições posteriores. A incorporação do suporte nativo ao InfiniBand permanece como possibilidade de trabalho futuro.
+
+A influência da comunicação nativa InfiniBand sobre a latência e a largura de banda foi investigada posteriormente, conforme descrito na seção [Avaliação complementar com InfiniBand nativo](osu-preliminary.md#avaliação-complementar-com-infiniband-nativo) do documento [OSU Micro-Benchmarks — Configuração e execução preliminar](osu-preliminary.md).
 
 ## Considerações finais
 
