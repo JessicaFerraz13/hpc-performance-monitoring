@@ -160,4 +160,4 @@ O arquivo [`.gitignore`](../.gitignore) exclui os arquivos internos gerados pelo
 
 A criação de uma rodada não implica seu versionamento automático. Os novos registros devem ser conferidos antes de sua inclusão no Git.
 
-O diretório `reports/` está reservado à geração futura de relatórios automatizados de desempenho, não contendo arquivos nesta etapa do projeto. Os diretórios destinados ao processamento e à visualização dos resultados do OSU também não contêm arquivos nesta etapa do projeto. Ainda não foram realizadas rodadas na categoria `monitoring`, permanecendo a coleta periódica e a consolidação de uma série histórica de desempenho como possibilidades de continuidade do trabalho.
+O diretório `reports/` está reservado à geração futura de relatórios automatizados de desempenho, não contendo arquivos nesta etapa do projeto.
